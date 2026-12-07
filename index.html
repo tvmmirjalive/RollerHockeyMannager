@@ -168,9 +168,9 @@
       <button class="btn" data-spd="1">x1</button>
       <button class="btn on" data-spd="2">x2</button>
       <button class="btn" data-spd="4">x4</button>
-      <button class="btn" id="mvSkip" style="margin-left:auto">Passer</button>
+      <button class="btn" id="mvSkip">Passer</button>
     </div>
-    <div id="mvTactics" style="margin-top:8px;font-size:12px">
+    <div id="mvTactics">
       <span class="tag">📋 Consignes en direct :</span>
       <button class="btn" data-style="offensif" onclick="liveSetTactic('offensif')">Tout attaquer</button>
       <button class="btn" data-style="equilibre" onclick="liveSetTactic('equilibre')">Équilibré</button>
@@ -3033,7 +3033,7 @@ async function effacerSlot(s, ev) {
 // `versionName` du build Android par 4-outils/patch-version.py, qui refuse de s'appliquer
 // si les deux divergent. Le mode d'échec évité est réel : l'APK a annoncé « 1.0 » pendant
 // soixante-dix-sept versions parce que rien ne reliait le jeu à son numéro.
-const VERSION_JEU = '202';
+const VERSION_JEU = '203';
 
 function refreshMenu() {
   // Les textes de l'écran titre sont écrits ICI et non en HTML statique : sinon ils
@@ -3651,6 +3651,11 @@ document.addEventListener('keydown', (e) => {
   e.preventDefault();
   cible.click();
 });
+
+// L'état d'APPUI (`:active`, fin de styles.css) ne répond au doigt sous iOS que si la page écoute le toucher : sans cette ligne, mesuré au
+// simulateur le 6 décembre 2026, seul le premier toucher se voyait — celui que l'écoute de la musique, à usage unique, attendait encore.
+// Vide et passive : elle ne retient ni le clic, ni le défilement. Ne la retire pas parce qu'elle « ne fait rien ».
+document.addEventListener('touchstart', () => {}, { passive: true });
 
 function pictoHtml(nom) {
   const img = (typeof ICONES_IMG === 'object' && ICONES_IMG) ? ICONES_IMG[nom] : null;
@@ -6228,7 +6233,7 @@ const MAX_JOUEURS_CHAMP = 12;
 
 // Couleur de chaque poste, employée par la carte de joueur ET par le tableau des lignes.
 // Elle était écrite en dur dans playerCard ; deux copies auraient divergé.
-const COULEUR_POSTE = { G: '#6b4fd1', D: '#2e7dd1', A: '#d1642e' };
+const COULEUR_POSTE = { G: 'var(--poste-g, #6b4fd1)', D: 'var(--poste-d, #2e7dd1)', A: 'var(--poste-a, #d1642e)' };
 
 const LIGNES_MAX = 3;
 const PAR_LIGNE = 4;
@@ -7779,16 +7784,19 @@ function playDay(forfait) {
 // ---------------- Playoffs (top 4, demi-finales puis finale) ----------------
 // `options.plateau` : un match de plateau (N3, N2) se joue au format standard — pas de prolongation, le nul y est permis (voir
 // `simulerRencontrePlateau`).
-// `options.avantageHote` : le premier nommé, `home`, est l'HÔTE du plateau. Il est chez lui, donc il a l'avantage du terrain du championnat
-// (`butsAttendus(…, true)` : AVANTAGE_DOMICILE et le plancher de 0,4), et le visiteur n'en a aucun. Décision de Mirja, 9 octobre 2026 (cause H1) :
-// « il est chez lui donc il doit avoir un avantage du terrain si le plateau est chez lui ». Elle répondait à la limite que la cause W1
-// avait écrite — la décision du 3 octobre portait sur la recette seule. L'option est EXPLICITE, jamais déduite de l'ordre des arguments : dans un match
-// du club chez un TROISIÈME club, la finale, une demi-finale sans hôte, un plateau d'une version d'avant et le tournoi d'accession, le premier nommé
-// n'est pas l'hôte de CE match et n'a aucun avantage (voir `recoitSonPlateau`). Hors plateau — une série, la Coupe, le barrage, le play-down —, le
-// premier nommé reçoit toujours.
+// `options.hoteId` : l'identifiant du club qui ORGANISE le plateau (`hoteDuPlateau`), ou null. Le camp qui EST l'hôte — premier nommé ou second — est
+// chez lui : l'avantage du terrain du championnat (`butsAttendus(…, true)` : AVANTAGE_DOMICILE et le plancher de 0,4), et l'autre n'en a aucun. Décision
+// de Mirja, 9 octobre 2026 (cause H1) : « il est chez lui donc il doit avoir un avantage du terrain si le plateau est chez lui ». Elle répondait à la
+// limite que la cause W1 avait écrite — la décision du 3 octobre portait sur la recette seule. L'hôte se lit par son IDENTIFIANT, jamais par l'ordre des
+// arguments (relecture de la v202, 27 octobre 2026) : le drapeau d'avant ne valait que pour le premier nommé, et un appelant qui passait l'hôte en second
+// donnait l'avantage au visiteur sans un mot. Dans un match du club chez un TROISIÈME club, la finale, une demi-finale sans hôte, un plateau d'une version
+// d'avant dont l'hôte n'a pas pu se calculer et le tournoi d'accession, aucun des deux camps n'est l'hôte : personne n'a l'avantage (voir `recoitSonPlateau`). Hors plateau — une série, la
+// Coupe, le barrage, le play-down —, le premier nommé reçoit toujours.
 function simulatePlayoffMatch(home, away, options) {
   const plateau = !!(options && options.plateau);
-  const recoit = plateau ? !!(options && options.avantageHote === true) : true;
+  const hoteId = plateau ? options.hoteId : null;
+  const recoitH = plateau ? recoitSonPlateau(home, hoteId) : true;
+  const recoitA = plateau && recoitSonPlateau(away, hoteId);
   const sh = teamStrength(home), sa = teamStrength(away);
   const fh = tacticFactor(home), fa = tacticFactor(away);
   sh.atk *= fh.atk; sh.def *= fh.def; sa.atk *= fa.atk; sa.def *= fa.def;
@@ -7797,8 +7805,8 @@ function simulatePlayoffMatch(home, away, options) {
   const penalties = [...pensH, ...pensA].sort((a, b) => a.minute - b.minute);
   const ppMinVsHome = pensH.filter(p => p.shorthand).reduce((s, p) => s + p.dur, 0);
   const ppMinVsAway = pensA.filter(p => p.shorthand).reduce((s, p) => s + p.dur, 0);
-  let lH = butsAttendus(sh.atk, sa.def, recoit);
-  let lA = butsAttendus(sa.atk, sh.def, false);
+  let lH = butsAttendus(sh.atk, sa.def, recoitH);
+  let lA = butsAttendus(sa.atk, sh.def, recoitA);
   const stH2 = specialTeamsFactor(home), stA2 = specialTeamsFactor(away);
   lH = lH * (1 + 0.030 * ppMinVsAway * stH2.pp) * (1 - 0.012 * ppMinVsHome * stH2.pk);
   lA = lA * (1 + 0.030 * ppMinVsHome * stA2.pp) * (1 - 0.012 * ppMinVsAway * stA2.pk);
@@ -8458,7 +8466,7 @@ function renderOptions() {
   const box = document.getElementById('optionsPanel');
   if (!box) return;
   // Pied des Réglages : c'est l'écran où l'on va chercher un numéro pour signaler un défaut.
-  const piedVersion = `<p class="rg-info" style="text-align:center;margin-top:15px">
+  const piedVersion = `<p class="rg-info rg-pied">
     Roller Hockey Manager — <b>${T('reglages.version', { n: VERSION_JEU })}</b></p>`;
   const r = reglages();
   const capacite = navCapacite();
@@ -8820,7 +8828,7 @@ function construireBarre(force) {
 
   grid.innerHTML = rep.tiroir.map(t => `
     <button data-tab="${t}"><span class="ic">${iconeHtml(t)}</span>${escHtml(ecranLabel(t))}</button>`
-  ).join('') || `<p class="rg-info" style="grid-column:1/-1;text-align:center;padding:14px 0">${escHtml(T('nav.tiroirVide'))}</p>`;
+  ).join('') || `<p class="rg-info tiroir-vide">${escHtml(T('nav.tiroirVide'))}</p>`;
 
   nav.querySelectorAll('button[data-nav]').forEach(b => {
     b.addEventListener('click', () => {
@@ -9536,7 +9544,7 @@ function renderEffectif() {
   // Insécable : « 280 » et « € » ne se séparent pas en fin de ligne, en 390 px.
   const enTan = (n) => `<b style="color:var(--tan);white-space:nowrap">${euros(n)}</b>`;
   const objRows = me.players.filter(p => p.objective).map(p =>
-    `<li style="list-style:none;display:flex;align-items:center;gap:6px;margin-bottom:4px">${portraitHtml(p, 'portrait-thumb sm', me)}${T('effectif.objectifLigne', { nom: escHtml(p.nom), cible: p.objective.target, buts: p.seasonGoals || 0 })}
+    `<li class="ligne-portrait">${portraitHtml(p, 'portrait-thumb sm', me)}${T('effectif.objectifLigne', { nom: escHtml(p.nom), cible: p.objective.target, buts: p.seasonGoals || 0 })}
      ${(p.seasonGoals || 0) >= p.objective.target ? `<span class="tag" style="color:var(--vert)">${T('effectif.objectifAtteint')} ✓</span>` : ''}</li>`).join('');
   document.getElementById('tab-effectif').innerHTML = `
     ${bandeau('effectif', DIVISIONS[G.divIdx].label, T('ecran.effectif.label'),
@@ -9703,7 +9711,7 @@ function renderClassement() {
         ${bbox(po.quarts[2])}${bbox(po.quarts[3])}
       </div>` : ''}
     </div>
-    ${po.humanOut && po.stage !== 'done' ? `<p class="note" style="text-align:center">${T(po.seedRank && po.seedRank[myTeam().id] !== undefined ? 'playoffs.elimine' : 'playoffs.nonQualifie')}</p>` : ''}
+    ${po.humanOut && po.stage !== 'done' ? `<p class="note texte-centre">${T(po.seedRank && po.seedRank[myTeam().id] !== undefined ? 'playoffs.elimine' : 'playoffs.nonQualifie')}</p>` : ''}
   ` : `<p class="note">${T('classement.playoffsAVenir', { n: nbQualifies(G.divIdx, G.teams.length) })}</p>`;
 
   // Classement de toute la division, sous celui de la poule. Indispensable dès que la
@@ -9732,7 +9740,7 @@ function renderClassement() {
     <div class="clst">${rows}</div>
     <button class="chip-info" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('show')">ⓘ ${T('classement.detail')}</button>
     <div class="regle">
-      <table style="margin-bottom:10px">
+      <table class="table-detail">
         <tr><th>#</th><th>${T('colonne.equipe')}</th><th>${T('colonne.j')}</th><th>${T('colonne.v')}</th><th>${T('colonne.vp')}</th><th>${T('colonne.dp')}</th><th>${T('colonne.d')}</th><th>${T('colonne.bp')}</th><th>${T('colonne.bc')}</th><th>${T('colonne.diff')}</th><th>${T('colonne.pts')}</th></tr>
         ${detail}
       </table>
@@ -9793,8 +9801,8 @@ function renderCalendrier() {
         const h = G.teams[m.home], a = G.teams[m.away];
         const mine = h.human || a.human;
         return `<tr class="${mine ? 'me' : ''}">
-          <td style="text-align:right;width:40%">${h.name}</td>
-          <td style="text-align:center;width:80px"><b>${m.score ? m.score[0] + ' — ' + m.score[1] : 'vs'}</b></td>
+          <td class="cal-dom">${h.name}</td>
+          <td class="cal-score"><b>${m.score ? m.score[0] + ' — ' + m.score[1] : 'vs'}</b></td>
           <td>${a.name}</td></tr>`;
       }).join('') + `</table></div>`;
   });
@@ -9813,7 +9821,7 @@ function renderTransferts() {
     document.getElementById('tab-transferts').innerHTML = `
       ${bandeau('transferts', myTeam().name, T('ecran.transferts.label'),
                 T('transferts.sousTitre', { budget: euros(G.budget), n: myTeam().players.length }))}
-      <div class="card" style="text-align:center">
+      <div class="card texte-centre">
         <p class="note">🔒 ${T('transferts.ferme', { saison: SAISON_OUVERTURE_MARCHE })}</p>
         <p class="note">${T('transferts.ferme.info')}</p>
       </div>`;
@@ -10013,7 +10021,7 @@ function renderClub() {
         <span class="note">${desc}</span>
         <div class="infra-level-bar-wrap"><div class="infra-level-bar" style="width:${pct}%"></div></div>
         ${lvl >= 10 ? `<span class="tag">${T('club.niveauMax')}</span>`
-          : divLocked ? `<span class="tag" style="color:var(--rouge)">🔒 ${T('club.niveauRequis', { n: nextLevel, division: DIVISIONS[reqDiv].label })}</span>`
+          : divLocked ? `<span class="tag tag-alerte">🔒 ${T('club.niveauRequis', { n: nextLevel, division: DIVISIONS[reqDiv].label })}</span>`
           : `<button class="btn buy" ${(G.budget < cost || G.upgradesThisSeason >= MAX_UPGRADES_PER_SEASON) ? 'disabled' : ''} onclick="upgradeInfra('${kind}')">${T('club.ameliorer', { prix: euros(cost) })}</button>`}
       </div>
     </div>`;
@@ -10085,7 +10093,7 @@ function renderClub() {
     ${T('club.chantiers', { chantiersHtml: `<b style="color:${G.upgradesThisSeason >= MAX_UPGRADES_PER_SEASON ? 'var(--rouge)' : 'var(--vert)'}">${MAX_UPGRADES_PER_SEASON - G.upgradesThisSeason}/${MAX_UPGRADES_PER_SEASON}</b>` })}</p>
     ${regleRepliable(`<p>${T('club.classe.regle')}</p><p>${T('club.chantiers.info')}</p>`)}
     ${depliantMaillot()}
-    <div class="lineup-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
+    <div class="lineup-grid lineup-grid-large">
       ${infraCard('stade', 'club', T('infra.stade.label'), T('infra.stade.desc') + ' ' + T('infra.stade.commune', { pct: Math.round((1 - PART_CLUB_SALLE) * 100) }), 'club')}
       ${infraCard('confort', 'tribune', '🪑 ' + T('infra.confort.label'), T('infra.confort.desc'))}
       ${infraCard('buvette', 'buvette', '🥤 ' + T('infra.buvette.label'), T('infra.buvette.desc'))}
@@ -10099,7 +10107,7 @@ function renderClub() {
           <span class="note">${T('infra.loges.recette', { montant: euros(c.loges*220) })}</span>
           <div class="infra-level-bar-wrap"><div class="infra-level-bar" style="width:${Math.round((c.loges/15)*100)}%"></div></div>
           ${c.loges >= 15 ? `<span class="tag">${T('club.niveauMax')}</span>`
-            : logeDivLocked ? `<span class="tag" style="color:var(--rouge)">🔒 ${T('infra.loges.requis', { n: nextLoge, division: DIVISIONS[logeReqDiv].label })}</span>`
+            : logeDivLocked ? `<span class="tag tag-alerte">🔒 ${T('infra.loges.requis', { n: nextLoge, division: DIVISIONS[logeReqDiv].label })}</span>`
             : `<button class="btn buy" ${(G.budget<logeCost || G.upgradesThisSeason >= MAX_UPGRADES_PER_SEASON)?'disabled':''} onclick="buyLoge()">${T('infra.loges.construire', { prix: euros(logeCost) })}</button>`}
         </div>
       </div>
@@ -10157,7 +10165,7 @@ function composerRapport() {
   const { m, res, home, away } = G.lastReport;
   const isPlayoff = !!G.lastReport.playoff;
   const goals = res.scorers.map(s =>
-    `<li style="list-style:none;display:flex;align-items:center;gap:6px;margin-bottom:3px">${s.minute}' — ${portraitHtml(s, 'portrait-thumb sm', s.side === 'home' ? home : away)}${numeroHtml(s)} ${s.nom} <span class="tag">(${s.team})</span></li>`).join('');
+    `<li class="ligne-portrait ligne-buteur">${s.minute}' — ${portraitHtml(s, 'portrait-thumb sm', s.side === 'home' ? home : away)}${numeroHtml(s)} ${s.nom} <span class="tag">(${s.team})</span></li>`).join('');
   const otHtml = res.wentOT ? `<p class="tag">${T('rapport.prolongation')}</p>` : '';
   const others = isPlayoff ? '' : `<p class="tag">${T('rapport.autres')} ` + G.schedule[G.day - 1]
     .filter(x => x !== m)
@@ -10713,7 +10721,7 @@ function renderCoupe() {
        </details>
      </div>` : '';
   const roundsHtml = c.rounds.map((round, i) => `
-    <h3 style="color:var(--tan);font-size:14px">${round[0] ? cupRoundLabel(round[0].label) : ''} ${i === c.roundIdx && !cupIsDone() ? '— ' + T('coupe.enCours') : ''}</h3>
+    <h3 class="coupe-tour-titre">${round[0] ? cupRoundLabel(round[0].label) : ''} ${i === c.roundIdx && !cupIsDone() ? '— ' + T('coupe.enCours') : ''}</h3>
     <div class="grid2">${round.map(mbox).join('')}</div>`).join('');
   box.innerHTML = `
     ${entete}

@@ -173,19 +173,20 @@ function simulerRencontrePlateau(equipeA, equipeB, hoteId) {
 }
 
 // Une rencontre de plateau que le CLUB joue sans passer par le bouton — résolue d'un bloc — se paie comme celle du bouton : à domicile
-// si le plateau est le sien, des frais de route chez un autre hôte, terrain neutre sans hôte (le tournoi d'accession). Les rencontres
-// entre AUTRES clubs ne touchent jamais le budget.
-function encaisserRencontreResolue(pl, equipeA, equipeB, r) {
+// si le plateau est le sien, des frais de route chez un autre hôte, terrain neutre sans hôte ou quand l'appelant le dit (`neutre` : le
+// tournoi d'accession, quoi que porte `pl.hote`). Les rencontres entre AUTRES clubs ne touchent jamais le budget.
+function encaisserRencontreResolue(pl, equipeA, equipeB, r, neutre) {
   if (!(equipeA && equipeB && (equipeA.human || equipeB.human))) return;
-  const lieu = lieuDuPlateau(pl, (equipeA.human ? equipeA : equipeB).id);
+  const lieu = neutre ? 'neutre' : lieuDuPlateau(pl, (equipeA.human ? equipeA : equipeB).id);
   encaisserMatchHorsChampionnat({ home: equipeA, away: equipeB, res: { gH: r.ga, gA: r.gb }, lieu: lieu, neutre: lieu === 'neutre' }, 'phase');
 }
 
-// Joue toutes les rencontres non encore disputées. `resoudre(id)` rend l'équipe.
-function resolvePlateau(pl, resoudre) {
+// Joue toutes les rencontres non encore disputées. `resoudre(id)` rend l'équipe. `neutre` : le plateau se joue en un lieu désigné — le tournoi
+// d'accession, art. 9.3 D —, et personne n'y reçoit, quoi que porte `pl.hote`.
+function resolvePlateau(pl, resoudre, neutre) {
   const trouve = resoudre || (typeof playoffTeam === 'function' ? playoffTeam : null);
   if (!trouve) return pl;
-  const hoteId = hoteDuPlateau(pl);   // le tournoi d'accession n'en a pas : null, terrain neutre
+  const hoteId = neutre ? null : hoteDuPlateau(pl);
   for (let i = 0; i < pl.ids.length; i++) {
     for (let k = i + 1; k < pl.ids.length; k++) {
       const idA = pl.ids[i], idB = pl.ids[k];
@@ -195,7 +196,7 @@ function resolvePlateau(pl, resoudre) {
       enregistrerRencontrePlateau(pl, idA, idB, r.ga, r.gb);
       // Au bouton, chaque match du club est déjà joué, donc enregistré : cette boucle ne lui en laisse aucun. Elle ne paie que le
       // repli d'`endSeason()` — le chemin du banc —, où le tournoi d'accession se joue d'un bloc.
-      encaisserRencontreResolue(pl, equipeA, equipeB, r);
+      encaisserRencontreResolue(pl, equipeA, equipeB, r, neutre);
     }
   }
   pl.fait = true;
@@ -211,11 +212,12 @@ function resolvePlateau(pl, resoudre) {
 // finissait 3e, éliminé (cause R6). Une rencontre déjà jouée ne se rejoue pas ; ce que le cercle ne couvre pas — un
 // nombre pair d'adversaires — la résolution du reste le joue. Un plateau que les v195 et v197 ont rangé au milieu des tours
 // est rattrapé avant le match suivant du club (`rattraperToursPasses`). `resoudre(id)` rend l'équipe.
-function jouerAutresRencontresDuTour(pl, moi, autre, resoudre) {
+function jouerAutresRencontresDuTour(pl, moi, autre, resoudre, neutre) {
   const autres = pl.ids.filter(x => x !== moi);
   const r = autres.indexOf(autre), m = autres.length;
   if (r < 0) return;
-  const hoteId = hoteDuPlateau(pl);   // l'hôte reçoit dans les rencontres de ce tour où il figure, comme dans celles de ton club (cause H1)
+  // L'hôte reçoit dans les rencontres de ce tour où il figure, comme dans celles de ton club (cause H1) — sauf en lieu désigné (`neutre`).
+  const hoteId = neutre ? null : hoteDuPlateau(pl);
   for (let k = 1; 2 * k < m; k++) {
     const x = autres[(r + k) % m], y = autres[(r - k + m) % m];
     if (pl_duelJoue(pl, x, y)) continue;
@@ -356,7 +358,7 @@ function jouerAccessionN3(rangPoule) {
   const lots = lotsAccession(pool);
   for (let k = 0; k < lots.length; k++) {
     const pl = makePlateau(lots[k].map(t => t.id), { cle: 'plateau.accession', n: k + 1 });
-    resolvePlateau(pl, id => parId[id]);
+    resolvePlateau(pl, id => parId[id], true);
     tousLesTournois.push(pl);
   }
   const issue = placesAccession(tousLesTournois, me.id);
@@ -382,7 +384,7 @@ function creerAccession(rangPoule) {
   pool.forEach(t => { parId[t.id] = t; });
   const tournois = lotsAccession(pool).map((lot, k) => {
     const pl = makePlateau(lot.map(t => t.id), { cle: 'plateau.accession', n: k + 1 });
-    if (lot.indexOf(me) < 0) resolvePlateau(pl, id => parId[id]);
+    if (lot.indexOf(me) < 0) resolvePlateau(pl, id => parId[id], true);
     return pl;
   });
   const miens = tournois[0].ids;
@@ -444,14 +446,14 @@ function matchsAccessionJoues(e) {
 // étape rangée d'avant, la conclusion le résout.
 function jouerAutresMatchsDuTour(e, autre) {
   const pl = tournoiDuClub(e);
-  if (pl) jouerAutresRencontresDuTour(pl, myTeam().id, autre, id => equipeAccession(e, id));
+  if (pl) jouerAutresRencontresDuTour(pl, myTeam().id, autre, id => equipeAccession(e, id), true);
 }
 
 // Le dernier match du club joué — ses cinq tours sont alors complets —, ou le repli sur un tournoi ouvert : ce qui reste
 // du tournoi du club se résout d'un bloc, et les places se lisent. L'issue est rangée AVANT tout rendu, comme celle d'un
 // match sec.
 function conclureAccession(e) {
-  resolvePlateau(tournoiDuClub(e), id => equipeAccession(e, id));
+  resolvePlateau(tournoiDuClub(e), id => equipeAccession(e, id), true);
   e.issue = placesAccession(e.tournois, myTeam().id);
   return e;
 }
@@ -770,9 +772,9 @@ function avancerPlateaux() {
       // de score (signalé par Mirja, 27 septembre 2026). Le nul est permis : c'est un plateau.
       // Comme avant une journée : une ligne à trois se complète depuis la réserve (onzième relecture).
       preparerLignesAvantMatch();
-      // L'hôte du plateau a l'avantage du terrain dans son match (cause H1) : ton club quand il reçoit, ton adversaire quand c'est lui l'hôte. Chez un
-      // troisième club, le camp « domicile » du rapport est ton adversaire, qui n'est pas l'hôte : aucun avantage, ni pour lui ni pour toi.
-      const res = simulatePlayoffMatch(hote, visiteur, { plateau: true, avantageHote: recoitSonPlateau(hote, hoteId) });
+      // L'hôte du plateau a l'avantage du terrain dans son match (cause H1) : ton club quand il reçoit, ton adversaire quand c'est lui l'hôte. La
+      // simulation le reconnaît à son identifiant. Chez un troisième club, ni ton adversaire ni toi n'êtes l'hôte : aucun avantage.
+      const res = simulatePlayoffMatch(hote, visiteur, { plateau: true, hoteId: hoteId });
       const ga = chezMoi ? res.gH : res.gA, gb = chezMoi ? res.gA : res.gH;
       enregistrerRencontrePlateau(mien, moi, autre, ga, gb);
       // Le tour des deux autres clubs se joue avec le match du club : le rang du titre se lit contre des clubs qui ont joué

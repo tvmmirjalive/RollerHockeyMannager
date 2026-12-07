@@ -82,6 +82,37 @@
        les fenêtres, qui s'ouvrent par-dessus lui. */
     --z-bouton-flottant: 118; --z-nav: 120; --z-ecran: 200;
     --z-menu: 205; --z-confirmation: 210; --z-visionneuse: 230; --z-tuto: 250; --z-toast: 300; --z-modale: 320;
+
+    /* Espacements (audit du 5 décembre 2026) — les neuf valeurs PAIRES de 2 à 18 px, qui font
+       290 des 470 marges, rembourrages et écarts de la feuille. Les impaires (1, 3, 5… 17) et
+       les grandes restent littérales : ce sont des ajustements optiques, un par endroit. */
+    --esp-3xs: 2px; --esp-2xs: 4px; --esp-xs: 6px; --esp-sm: 8px; --esp-md: 10px;
+    --esp-lg: 12px; --esp-xl: 14px; --esp-2xl: 16px; --esp-3xl: 18px;
+    /* Graisses et interlignes. La police embarquée a trois graisses (400, 500 et 700) ; 600 et 800
+       n'ont pas de fichier à elles, le navigateur les rend avec la 700. */
+    --fw-normal: 400; --fw-moyen: 500; --fw-demi: 600; --fw-gras: 700; --fw-noir: 800;
+    --lh-texte: 1.45; --lh-confort: 1.5; --lh-ample: 1.55;
+    /* Mouvement : une durée de survol, trois durées d'apparition, deux courbes. Les retards en
+       cascade de l'écran titre et les zooms d'ambiance restent littéraux. */
+    --duree-breve: .15s; --duree-fondu: .2s; --duree-entree: .22s; --duree-lente: .6s;
+    --acc-sortie: cubic-bezier(.2,.7,.3,1); --acc-ressort: cubic-bezier(.2,.8,.3,1);
+    /* Couleurs de rôle : chacune était écrite en dur là où elle servait. « sur-X » est le texte
+       posé SUR un fond X (onglet actif, bouton Jouer, pastille). */
+    --sur-bleu: #04121f; --sur-tan: #201503; --sur-vert: #04210f; --blanc: #fff;
+    --bordure-survol: #4a5058; --filet: #23272f;
+    /* #6b7480 jusqu'au 5 décembre 2026 : 3,75:1 sur --panel, sous AA. #808a96 donne 5,07:1,
+       et reste sous --muted (6,66:1). */
+    --texte-discret: #808a96;
+    --fond-portrait: #12192b; --fond-photo: #0d1220;
+    /* Couleur d'un poste : pastilles de la carte, des cases de ligne et de l'éditeur. Le jeu
+       l'écrit en ligne (COULEUR_POSTE, dans index.html), avec la même valeur en repli. */
+    --poste-g: #6b4fd1; --poste-d: #2e7dd1; --poste-a: #d1642e;
+    /* Variables de COMPOSANT. Posées en ligne par le jeu, jamais ici : --chip-color (puce de
+       région), --div-color (région d'un club au choix du club), --pastille (couleur proposée d'un
+       maillot), --sc (division d'une saison passée, dans l'Historique), --m1, --m2, --mc, --me
+       (maillot d'un portrait : couleurs et masques). Déclarées PLUS BAS dans cette feuille, et
+       lues sans repli pour la première — ne les retire pas : --div (couleur de la division, que
+       majCouleurDivision remplace ensuite) et --pad-x (rembourrage réel de main). */
   }
   * { box-sizing: border-box; }
   /* Focus clavier : :focus-visible, pas :focus — un clic à la souris ne doit pas faire
@@ -119,37 +150,37 @@
 
   /* Zones de sécurité : l'encoche / Dynamic Island en haut, la barre d'accueil en bas.
      Le fond s'étend dessous (viewport-fit=cover) mais le contenu ne passe jamais dessous. */
-  header { padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
-  header, nav { padding-left: calc(18px + env(safe-area-inset-left, 0px));
-                padding-right: calc(18px + env(safe-area-inset-right, 0px)); }
+  header { padding-top: calc(var(--esp-lg) + env(safe-area-inset-top, 0px)); }
+  header, nav { padding-left: calc(var(--esp-3xl) + env(safe-area-inset-left, 0px));
+                padding-right: calc(var(--esp-3xl) + env(safe-area-inset-right, 0px)); }
   main { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
-         padding-left: calc(18px + env(safe-area-inset-left, 0px));
-         padding-right: calc(18px + env(safe-area-inset-right, 0px)); }
+         padding-left: calc(var(--esp-3xl) + env(safe-area-inset-left, 0px));
+         padding-right: calc(var(--esp-3xl) + env(safe-area-inset-right, 0px)); }
   #menuScreen { padding-top: calc(30px + env(safe-area-inset-top, 0px));
                 padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
   #teamSelectScreen { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
   #teamSelectScreen .ts-hero { padding-top: calc(72px + env(safe-area-inset-top, 0px)); }
-  #mvBox { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  #mvBox { padding-bottom: calc(var(--esp-xl) + env(safe-area-inset-bottom, 0px)); }
   header {
     background: linear-gradient(90deg, #000, #10151c);
     border-bottom: 3px solid var(--bleu);
     /* Les insets sont ICI, dans la déclaration finale. Le bloc « Zones de sécurité » plus haut porte
        le même sélecteur simple, donc la même spécificité : à spécificité égale, c'est l'ordre du
        texte qui tranche, et ce raccourci l'écrasait entièrement. */
-    padding: calc(12px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) 12px calc(18px + env(safe-area-inset-left, 0px));
-    display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+    padding: calc(var(--esp-lg) + env(safe-area-inset-top, 0px)) calc(var(--esp-3xl) + env(safe-area-inset-right, 0px)) var(--esp-lg) calc(var(--esp-3xl) + env(safe-area-inset-left, 0px));
+    display: flex; flex-wrap: wrap; gap: var(--esp-xl); align-items: center; justify-content: space-between;
   }
   header h1 { margin: 0; font-size: var(--fs-2xl); letter-spacing: 1px; }
   header h1 span { color: var(--bleu); }
-  #topinfo { display: flex; gap: 18px; font-size: var(--fs-base); flex-wrap: wrap; }
+  #topinfo { display: flex; gap: var(--esp-3xl); font-size: var(--fs-base); flex-wrap: wrap; }
   #topinfo b { color: var(--tan); }
-  nav { display: flex; flex-wrap: wrap; gap: 6px; background: var(--panel);
-    padding: 10px calc(18px + env(safe-area-inset-right, 0px)) 10px calc(18px + env(safe-area-inset-left, 0px)); }
+  nav { display: flex; flex-wrap: wrap; gap: var(--esp-xs); background: var(--panel);
+    padding: var(--esp-md) calc(var(--esp-3xl) + env(safe-area-inset-right, 0px)) var(--esp-md) calc(var(--esp-3xl) + env(safe-area-inset-left, 0px)); }
   nav button {
     background: var(--panel2); color: var(--txt); border: 1px solid var(--bordure);
-    padding: 8px 16px; border-radius: var(--r-sm); cursor: pointer; font-family: inherit; font-size: var(--fs-base);
+    padding: var(--esp-sm) var(--esp-2xl); border-radius: var(--r-sm); cursor: pointer; font-family: inherit; font-size: var(--fs-base);
   }
-  nav button.active { background: var(--bleu); color: #04121f; font-weight: 700; border-color: var(--bleu); }
+  nav button.active { background: var(--bleu); color: var(--sur-bleu); font-weight: var(--fw-gras); border-color: var(--bleu); }
   nav button { position: relative; }
   nav button.notify { border-color: var(--tan); animation: navPulse 1.6s ease-in-out infinite; }
   nav button.notify::after {
@@ -157,30 +188,30 @@
     border-radius: var(--r-rond); background: var(--tan); box-shadow: 0 0 0 2px var(--panel);
   }
   @keyframes navPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(243,207,149,.5); } 50% { box-shadow: 0 0 0 5px rgba(243,207,149,0); } }
-  nav button.play { background: var(--tan); color: #201503; font-weight: 700; border-color: var(--tan); margin-left: auto; }
-  main { padding: 16px 18px 40px; max-width: 1100px; margin: 0 auto;
+  nav button.play { background: var(--tan); color: var(--sur-tan); font-weight: var(--fw-gras); border-color: var(--tan); margin-left: auto; }
+  main { padding: var(--esp-2xl) var(--esp-3xl) 40px; max-width: 1100px; margin: 0 auto;
          --pad-x: calc(18px + env(safe-area-inset-left, 0px)); }
-  h2 { font-size: var(--fs-xl); color: var(--bleu); border-bottom: 1px solid var(--bordure); padding-bottom: 6px; }
+  h2 { font-size: var(--fs-xl); color: var(--bleu); border-bottom: 1px solid var(--bordure); padding-bottom: var(--esp-xs); }
   table { width: 100%; border-collapse: collapse; font-size: var(--fs-base); }
-  th, td { padding: 7px 8px; text-align: left; border-bottom: 1px solid #23272f; }
-  th { color: var(--muted); font-weight: 500; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .5px; }
+  th, td { padding: 7px var(--esp-sm); text-align: left; border-bottom: 1px solid var(--filet); }
+  th { color: var(--muted); font-weight: var(--fw-moyen); font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .5px; }
   tr.me { background: rgba(0,173,233,.10); }
   tr.sel { background: rgba(243,207,149,.12); }
-  .pos { display: inline-block; min-width: 22px; text-align: center; border-radius: var(--r-xs); font-size: var(--fs-sm); padding: 1px 4px; font-weight: 700; }
-  .pos.G { background: #6b4fd1; } .pos.D { background: #2e7dd1; } .pos.A { background: #d1642e; }
+  .pos { display: inline-block; min-width: 22px; text-align: center; border-radius: var(--r-xs); font-size: var(--fs-sm); padding: 1px var(--esp-2xs); font-weight: var(--fw-gras); }
+  .pos.G { background: var(--poste-g); } .pos.D { background: var(--poste-d); } .pos.A { background: var(--poste-a); }
   .portrait-thumb { width: 40px; height: 40px; border-radius: var(--r-md); object-fit: cover; vertical-align: middle;
-    margin-right: 9px; border: 2px solid var(--bordure-vive); background: #12192b; }
-  .portrait-thumb.sm { width: 24px; height: 24px; margin-right: 6px; border-width: 1px; }
+    margin-right: 9px; border: 2px solid var(--bordure-vive); background: var(--fond-portrait); }
+  .portrait-thumb.sm { width: 24px; height: 24px; margin-right: var(--esp-xs); border-width: 1px; }
 
   /* ==================== Cartes de sélection des titulaires ==================== */
-  .lineup-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+  .lineup-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--esp-md); margin: var(--esp-lg) 0; }
   .player-card {
     background: var(--panel2); border: 2px solid var(--bordure); border-radius: var(--r-md);
-    padding: 10px 8px 8px; text-align: center; cursor: pointer; user-select: none;
-    transition: border-color .15s, transform .1s, background .15s;
+    padding: var(--esp-md) var(--esp-sm) var(--esp-sm); text-align: center; cursor: pointer; user-select: none;
+    transition: border-color var(--duree-breve), transform .1s, background var(--duree-breve);
     position: relative;
   }
-  .player-card:hover { border-color: #4a5058; transform: translateY(-2px); }
+  .player-card:hover { border-color: var(--bordure-survol); transform: translateY(-2px); }
   .player-card.selected { border-color: var(--vert); background: rgba(63,206,122,.10); }
   .player-card.injured { opacity: .5; cursor: not-allowed; }
   .player-card.injured:hover { transform: none; border-color: var(--bordure); }
@@ -188,34 +219,34 @@
      jusqu'aux bords, un masque circulaire rognerait les oreilles et les cheveux. */
   .player-card .card-portrait {
     width: 84px; height: 84px; border-radius: var(--r-lg); object-fit: cover; display: block;
-    margin: 0 auto 6px; border: 3px solid var(--bordure-vive); background: #12192b;
+    margin: 0 auto var(--esp-xs); border: 3px solid var(--bordure-vive); background: var(--fond-portrait);
   }
   .player-card.selected .card-portrait { border-color: var(--vert); }
   .player-card .card-check {
     position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: var(--r-rond);
-    background: var(--vert); color: #04210f; font-size: var(--fs-md); font-weight: 700;
+    background: var(--vert); color: var(--sur-vert); font-size: var(--fs-md); font-weight: var(--fw-gras);
     display: none; align-items: center; justify-content: center; line-height: 1;
   }
   .player-card.selected .card-check { display: flex; }
   .player-card .card-pos {
-    position: absolute; top: 6px; left: 6px; font-size: var(--fs-2xs); font-weight: 700; padding: 1px 5px;
-    border-radius: var(--r-xs); color: #fff;
+    position: absolute; top: 6px; left: 6px; font-size: var(--fs-2xs); font-weight: var(--fw-gras); padding: 1px 5px;
+    border-radius: var(--r-xs); color: var(--blanc);
   }
-  .player-card .card-name { font-weight: 700; font-size: var(--fs-md); margin: 2px 0 6px; line-height: 1.2;
+  .player-card .card-name { font-weight: var(--fw-gras); font-size: var(--fs-md); margin: var(--esp-3xs) 0 var(--esp-xs); line-height: 1.2;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .player-card .card-overall {
-    font-size: 24px; font-weight: 700; color: var(--tan); line-height: 1;
+    font-size: 24px; font-weight: var(--fw-gras); color: var(--tan); line-height: 1;
   }
-  .player-card .card-overall-label { font-size: var(--fs-3xs); color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
-  .player-card .card-stats { display: flex; justify-content: center; gap: 8px; font-size: var(--fs-xs); color: var(--muted); margin-top: 4px; }
+  .player-card .card-overall-label { font-size: var(--fs-3xs); color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: var(--esp-2xs); }
+  .player-card .card-stats { display: flex; justify-content: center; gap: var(--esp-sm); font-size: var(--fs-xs); color: var(--muted); margin-top: var(--esp-2xs); }
   .player-card .card-stats b { color: var(--txt); font-size: var(--fs-sm); }
-  .player-card .card-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: var(--fs-xs); }
-  .player-card .card-injured-tag { font-size: var(--fs-2xs); color: var(--rouge); margin-top: 6px; }
+  .player-card .card-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: var(--esp-xs); font-size: var(--fs-xs); }
+  .player-card .card-injured-tag { font-size: var(--fs-2xs); color: var(--rouge); margin-top: var(--esp-xs); }
 
   /* ==================== Cartes d'infrastructure illustrées (style "fiche") ==================== */
   .infra-fiche {
     background: var(--panel2); border: 2px solid var(--bordure); border-radius: var(--r-lg);
-    overflow: hidden; margin-bottom: 4px;
+    overflow: hidden; margin-bottom: var(--esp-2xs);
   }
   .infra-fiche .infra-img-wrap {
     width: 100%; aspect-ratio: 3/2; overflow: hidden; position: relative; background: #0c1017;
@@ -225,19 +256,19 @@
   }
   .infra-fiche .infra-tier-badge {
     position: absolute; top: 10px; right: 10px; background: rgba(10,12,16,.78); color: var(--tan);
-    font-weight: 700; font-size: var(--fs-sm); padding: 4px 10px; border-radius: var(--r-pilule); border: 1px solid var(--bordure-vive);
+    font-weight: var(--fw-gras); font-size: var(--fs-sm); padding: var(--esp-2xs) var(--esp-md); border-radius: var(--r-pilule); border: 1px solid var(--bordure-vive);
   }
-  .infra-fiche .infra-body { padding: 14px 16px 16px; }
-  .infra-fiche .infra-title { font-size: var(--fs-xl); font-weight: 700; margin-bottom: 2px; }
+  .infra-fiche .infra-body { padding: var(--esp-xl) var(--esp-2xl) var(--esp-2xl); }
+  .infra-fiche .infra-title { font-size: var(--fs-xl); font-weight: var(--fw-gras); margin-bottom: var(--esp-3xs); }
   .infra-fiche .infra-level-bar-wrap {
-    background: #14181f; border-radius: var(--r-sm); height: 8px; margin: 8px 0 10px; overflow: hidden;
+    background: #14181f; border-radius: var(--r-sm); height: 8px; margin: var(--esp-sm) 0 var(--esp-md); overflow: hidden;
   }
   .infra-fiche .infra-level-bar {
     height: 100%; background: linear-gradient(90deg, #2e7dd1, var(--vert)); border-radius: var(--r-sm);
   }
   .btn {
     background: var(--panel2); border: 1px solid var(--bordure); color: var(--txt);
-    padding: 4px 10px; border-radius: var(--r-sm); cursor: pointer; font-family: inherit; font-size: var(--fs-md);
+    padding: var(--esp-2xs) var(--esp-md); border-radius: var(--r-sm); cursor: pointer; font-family: inherit; font-size: var(--fs-md);
   }
   .btn:hover { border-color: var(--bleu); }
   .btn.buy { border-color: var(--vert); color: var(--vert); }
@@ -246,22 +277,22 @@
   .tag { font-size: var(--fs-xs); color: var(--muted); }
   #matchReport {
     background: var(--panel); border: 1px solid var(--bordure); border-radius: var(--r-md);
-    padding: 14px 16px; margin-bottom: 18px; display: none;
+    padding: var(--esp-xl) var(--esp-2xl); margin-bottom: var(--esp-3xl); display: none;
   }
-  #matchReport h3 { margin: 0 0 8px; color: var(--tan); font-size: var(--fs-xl); }
-  #matchReport .bigscore { font-size: 22px; font-weight: 700; margin: 4px 0 10px; }
-  #matchReport ul { margin: 4px 0; padding-left: 18px; color: var(--muted); font-size: var(--fs-md); }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  #matchReport h3 { margin: 0 0 var(--esp-sm); color: var(--tan); font-size: var(--fs-xl); }
+  #matchReport .bigscore { font-size: 22px; font-weight: var(--fw-gras); margin: var(--esp-2xs) 0 var(--esp-md); }
+  #matchReport ul { margin: var(--esp-2xs) 0; padding-left: var(--esp-3xl); color: var(--muted); font-size: var(--fs-md); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-3xl); }
   @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
 
   /* ==================== RESPONSIVE MOBILE ==================== */
   @media (max-width: 700px) {
-    header { padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 10px calc(12px + env(safe-area-inset-left, 0px)); gap: 8px; }
+    header { padding: calc(var(--esp-md) + env(safe-area-inset-top, 0px)) calc(var(--esp-lg) + env(safe-area-inset-right, 0px)) var(--esp-md) calc(var(--esp-lg) + env(safe-area-inset-left, 0px)); gap: var(--esp-sm); }
     header h1 { font-size: var(--fs-lg); letter-spacing: .5px; }
-    #topinfo { font-size: var(--fs-sm); gap: 10px; width: 100%; }
-    nav { padding: 8px calc(10px + env(safe-area-inset-right, 0px)) 8px calc(10px + env(safe-area-inset-left, 0px)); gap: 5px; }
-    nav button { padding: 7px 10px; font-size: var(--fs-sm); }
-    main { padding: 10px calc(10px + env(safe-area-inset-right, 0px)) calc(30px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+    #topinfo { font-size: var(--fs-sm); gap: var(--esp-md); width: 100%; }
+    nav { padding: var(--esp-sm) calc(var(--esp-md) + env(safe-area-inset-right, 0px)) var(--esp-sm) calc(var(--esp-md) + env(safe-area-inset-left, 0px)); gap: 5px; }
+    nav button { padding: 7px var(--esp-md); font-size: var(--fs-sm); }
+    main { padding: var(--esp-md) calc(var(--esp-md) + env(safe-area-inset-right, 0px)) calc(30px + env(safe-area-inset-bottom, 0px)) calc(var(--esp-md) + env(safe-area-inset-left, 0px));
            --pad-x: calc(10px + env(safe-area-inset-left, 0px)); }
     h2 { font-size: var(--fs-lg); }
 
@@ -270,26 +301,26 @@
     table.responsive-cards tr, table.responsive-cards td { display: block; width: 100%; }
     table.responsive-cards thead, table.responsive-cards tr:first-child { display: none; }
     table.responsive-cards tr {
-      border: 1px solid var(--bordure); border-radius: var(--r-md); margin-bottom: 10px;
-      padding: 6px 10px; background: var(--panel2);
+      border: 1px solid var(--bordure); border-radius: var(--r-md); margin-bottom: var(--esp-md);
+      padding: var(--esp-xs) var(--esp-md); background: var(--panel2);
     }
     table.responsive-cards td {
-      border: none; border-bottom: 1px solid #23272f; padding: 6px 2px 6px 44%;
+      border: none; border-bottom: 1px solid var(--filet); padding: var(--esp-xs) var(--esp-3xs) var(--esp-xs) 44%;
       position: relative; text-align: right; min-height: 18px; font-size: var(--fs-md);
     }
     table.responsive-cards td:last-child { border-bottom: none; }
     table.responsive-cards td::before {
       content: attr(data-label); position: absolute; left: 2px; top: 6px; width: 42%;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
-      font-weight: 500; color: var(--muted); font-size: var(--fs-2xs); text-transform: uppercase; letter-spacing: .3px;
+      font-weight: var(--fw-moyen); color: var(--muted); font-size: var(--fs-2xs); text-transform: uppercase; letter-spacing: .3px;
     }
     table.responsive-cards td.nomcell {
-      padding: 4px 2px; text-align: left; display: flex; align-items: center;
-      flex-wrap: wrap; font-size: var(--fs-base); font-weight: 600;
+      padding: var(--esp-2xs) var(--esp-3xs); text-align: left; display: flex; align-items: center;
+      flex-wrap: wrap; font-size: var(--fs-base); font-weight: var(--fw-demi);
     }
     table.responsive-cards td.nomcell::before { content: none; }
     table.responsive-cards td.actionscell {
-      padding: 8px 2px 2px; text-align: left; display: flex; gap: 6px; flex-wrap: wrap;
+      padding: var(--esp-sm) var(--esp-3xs) var(--esp-3xs); text-align: left; display: flex; gap: var(--esp-xs); flex-wrap: wrap;
     }
     table.responsive-cards td.actionscell::before { content: none; }
 
@@ -302,37 +333,37 @@
        plutôt que de casser la lisibilité en compressant chaque colonne à l'excès */
     table:not(.responsive-cards) { display: block; overflow-x: auto; white-space: nowrap; }
   }
-  .card { background: var(--panel); border: 1px solid var(--bordure); border-radius: var(--r-md); padding: 12px 14px; margin-bottom: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--bordure); border-radius: var(--r-md); padding: var(--esp-lg) var(--esp-xl); margin-bottom: var(--esp-xl); }
   .forme { display:inline-block; width: 40px; text-align:center; border-radius: var(--r-xs); font-size: var(--fs-sm); }
-  .starterDot { color: var(--vert); font-weight: 700; }
+  .starterDot { color: var(--vert); font-weight: var(--fw-gras); }
   .note { color: var(--muted); font-size: var(--fs-md); }
-  #saveRow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  select { background: var(--panel2); color: var(--txt); border: 1px solid var(--bordure); border-radius: var(--r-sm); padding: 4px 8px; font-family: inherit; }
+  #saveRow { display: flex; gap: var(--esp-sm); align-items: center; flex-wrap: wrap; }
+  select { background: var(--panel2); color: var(--txt); border: 1px solid var(--bordure); border-radius: var(--r-sm); padding: var(--esp-2xs) var(--esp-sm); font-family: inherit; }
   /* --- Schéma de tournoi (bracket) --- */
   /* `safe center` : centré tant que les cinq colonnes rentrent, aligné au DÉBUT sinon. Avec
      `center` tout court, la première colonne partait à gauche du point zéro de la piste de
      défilement — mesurée à -280 px en 390 —, et rien ne permettait d'y revenir. */
-  .bracket { display: flex; align-items: center; justify-content: safe center; gap: 0; margin: 16px 0; overflow-x: auto; padding: 10px 0; }
-  .bcol { display: flex; flex-direction: column; justify-content: space-around; gap: 14px; min-width: 190px; }
+  .bracket { display: flex; align-items: center; justify-content: safe center; gap: 0; margin: var(--esp-2xl) 0; overflow-x: auto; padding: var(--esp-md) 0; }
+  .bcol { display: flex; flex-direction: column; justify-content: space-around; gap: var(--esp-xl); min-width: 190px; }
   .bcol.qf { gap: 26px; }
   .bslot { position: relative; display: flex; align-items: center; }
   .bslot::after { content: ''; position: absolute; right: -18px; top: 50%; width: 18px; height: 1px; background: var(--bordure-vive); }
   .bcol.final .bslot::after, .bcol.champion .bslot::after { display: none; }
-  .bbox { background: var(--panel2); border: 1px solid var(--bordure-vive); border-radius: var(--r-sm); padding: 6px 10px; font-size: var(--fs-sm); width: 170px; }
+  .bbox { background: var(--panel2); border: 1px solid var(--bordure-vive); border-radius: var(--r-sm); padding: var(--esp-xs) var(--esp-md); font-size: var(--fs-sm); width: 170px; }
   .bbox.final-box { border-color: var(--tan); width: 190px; }
-  .bteam { display: flex; justify-content: space-between; padding: 2px 0; }
-  .bteam.win { color: var(--vert); font-weight: 700; }
+  .bteam { display: flex; justify-content: space-between; padding: var(--esp-3xs) 0; }
+  .bteam.win { color: var(--vert); font-weight: var(--fw-gras); }
   .bteam.lose { opacity: .55; }
-  .bteam.me { color: var(--bleu); font-weight: 700; }
+  .bteam.me { color: var(--bleu); font-weight: var(--fw-gras); }
   /* Clubs exemptés d'un tour de Coupe : plus de cent noms. Des colonnes CSS plutôt qu'une grille —
      leur nombre suit la largeur sans point de rupture : une au téléphone, trois en tablette. */
-  .exemptes-liste { list-style: none; margin: 4px 0 0; padding: 0; columns: 15em; column-gap: 20px;
+  .exemptes-liste { list-style: none; margin: var(--esp-2xs) 0 0; padding: 0; columns: 15em; column-gap: 20px;
     font-size: var(--fs-sm); color: var(--muted); }
   .exemptes-liste li { padding: 3px 0; break-inside: avoid; }
-  .exemptes-liste li.me, .exempte-moi { color: var(--bleu); font-weight: 700; }
-  .exempte-moi { margin: 0 0 2px; }
-  .bround-label { text-align: center; font-size: var(--fs-xs); color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
-  .bchampion { text-align: center; font-size: var(--fs-md); color: var(--tan); font-weight: 700; margin-top: 10px; }
+  .exemptes-liste li.me, .exempte-moi { color: var(--bleu); font-weight: var(--fw-gras); }
+  .exempte-moi { margin: 0 0 var(--esp-3xs); }
+  .bround-label { text-align: center; font-size: var(--fs-xs); color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: var(--esp-sm); }
+  .bchampion { text-align: center; font-size: var(--fs-md); color: var(--tan); font-weight: var(--fw-gras); margin-top: var(--esp-md); }
   /* --- Vue match en direct --- */
   #matchViewer {
     position: fixed; inset: 0; background: rgba(4,6,10,.92); z-index: var(--z-visionneuse);
@@ -340,48 +371,48 @@
        le haut hors de l'écran — mesuré à -41 px —, et un élément `fixed` ne se défile pas avec la
        page. `safe center` plus une piste de défilement, et les DEUX axes déclarés : un seul axe non
        `visible` ferait passer l'autre à `auto`, ce qui a déjà coûté un défilement latéral au menu. */
-    display: none; align-items: safe center; justify-content: center; padding: 12px;
+    display: none; align-items: safe center; justify-content: center; padding: var(--esp-lg);
     overflow-y: auto; overflow-x: hidden;
   }
   #mvBox { background: var(--panel); border: 1px solid var(--bordure); border-radius: var(--r-md);
-    padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); width: 100%; max-width: 780px; }
+    padding: var(--esp-xl) var(--esp-2xl) calc(var(--esp-xl) + env(safe-area-inset-bottom, 0px)); width: 100%; max-width: 780px; }
   /* L'en-tête est un tableau de marque : score et chrono sur UNE ligne qui ne se replie
      jamais, et dessous une ligne RÉSERVÉE à la supériorité numérique, présente même vide.
      Tout ce qui apparaissait « de temps en temps » déplaçait le terrain sous le doigt. */
-  #mvHead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; column-gap: 8px;
-    background: var(--panel2); border-radius: var(--r-sm); padding: 8px 12px 4px; }
-  #mvScore { font-size: var(--fs-xl); font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  #mvHead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; column-gap: var(--esp-sm);
+    background: var(--panel2); border-radius: var(--r-sm); padding: var(--esp-sm) var(--esp-lg) var(--esp-2xs); }
+  #mvScore { font-size: var(--fs-xl); font-weight: var(--fw-gras); white-space: nowrap; display: flex; align-items: center; gap: var(--esp-sm); }
   #mvScore .h, #mvScore .a { color: var(--txt); letter-spacing: .5px; }
   #mvScore .mv-marque { font-size: var(--fs-2xl); font-variant-numeric: tabular-nums; }
   /* La pastille porte les deux couleurs du maillot : le corps au centre, les épaules autour. */
   .mv-pastille { display: inline-block; width: 14px; height: 14px; border-radius: var(--r-rond); border: 3px solid; box-sizing: border-box; }
-  #mvClock { font-size: var(--fs-lg); color: var(--tan); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #mvClock { font-size: var(--fs-lg); color: var(--tan); font-weight: var(--fw-gras); white-space: nowrap; font-variant-numeric: tabular-nums; }
   #mvSup { flex-basis: 100%; height: 18px; line-height: 18px; font-size: var(--fs-sm); color: var(--muted);
     overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  #mvSup.actif { color: var(--tan); font-weight: 700; }
-  #mvCanvas { width: 100%; height: auto; border-radius: var(--r-md); margin: 10px 0; display: block; background: #0b0f15; }
+  #mvSup.actif { color: var(--tan); font-weight: var(--fw-gras); }
+  #mvCanvas { width: 100%; height: auto; border-radius: var(--r-md); margin: var(--esp-md) 0; display: block; background: #0b0f15; }
   /* HAUTEUR FIXE, pas maximale. `#mvBox` est centrée dans l'écran : un fil qui grandit d'une
      ligne remontait la boîte entière d'une demi-ligne — mesuré, 31 px sur quatorze lignes.
      Le dégradé du haut dit qu'il y a des lignes au-dessus sans montrer une phrase coupée. */
-  #mvFeed { height: 116px; overflow-y: auto; font-size: var(--fs-md); line-height: 1.45; color: var(--muted);
-    background: var(--panel2); border-radius: var(--r-sm); padding: 8px 10px; overscroll-behavior: contain;
+  #mvFeed { height: 116px; overflow-y: auto; font-size: var(--fs-md); line-height: var(--lh-texte); color: var(--muted);
+    background: var(--panel2); border-radius: var(--r-sm); padding: var(--esp-sm) var(--esp-md); overscroll-behavior: contain;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
             mask-image: linear-gradient(to bottom, transparent 0, #000 18px); }
   #mvFeed > div { padding: 1px 0; }
   #mvFeed > div:last-child:not(.goal) { color: var(--txt); }
-  #mvFeed .goal { color: var(--tan); font-weight: 700; }
+  #mvFeed .goal { color: var(--tan); font-weight: var(--fw-gras); }
   /* Trois consignes, trois colonnes égales : « Verrouiller » tombait seul sur une seconde ligne. */
   @media (max-width: 760px) {
-    #mvTactics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    #mvTactics { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-xs); }
     #mvTactics .tag { grid-column: 1 / -1; }
-    #mvTactics .btn { padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+    #mvTactics .btn { padding-left: var(--esp-2xs); padding-right: var(--esp-2xs); white-space: nowrap; }
   }
   /* La boîte se règle sur la HAUTEUR de l'écran : le terrain garde son rapport 740/420, donc
      limiter la largeur est la seule façon de limiter la hauteur. 400 px = tout ce qui n'est pas
      le terrain, barre de navigation comprise. Regardé en 1280 × 800 : sans cela les consignes
      passaient sous la barre. Le plancher de 320 px protège un téléphone tenu en paysage. */
   #mvBox { max-width: min(780px, max(320px, calc((100vh - 400px) * 740 / 420))); }
-  #mvCtrls { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  #mvCtrls { display: flex; gap: var(--esp-xs); margin-top: var(--esp-md); flex-wrap: wrap; }
   #mvCtrls .btn.on { border-color: var(--bleu); color: var(--bleu); }
 
   /* --- Fond : piste floutée + halo de division --- */
@@ -434,8 +465,8 @@
     /* Les DEUX axes sont déclarés. Un seul axe non `visible` fait passer l'autre de `visible` à
        `auto` : l'image de fond, posée à `inset: -4%`, rendait l'écran défilable de côté, et un
        balayage oblique décalait toute la page de 17 px (relevé sur un Pixel 10, 17 sept. 2026). */
-    padding: calc(30px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
-             calc(30px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    padding: calc(30px + env(safe-area-inset-top, 0px)) calc(var(--esp-2xl) + env(safe-area-inset-right, 0px))
+             calc(30px + env(safe-area-inset-bottom, 0px)) calc(var(--esp-2xl) + env(safe-area-inset-left, 0px));
     overflow-y: auto; overflow-x: hidden; background: var(--noir);
   }
   .menu-bg {
@@ -455,36 +486,36 @@
   }
   .menu-inner { position: relative; z-index: 2; max-width: 460px; width: 100%; }
   .menu-title {
-    font-size: 44px; font-weight: 800; letter-spacing: 1px; margin: 0 0 10px; line-height: 1.05;
+    font-size: 44px; font-weight: var(--fw-noir); letter-spacing: 1px; margin: 0 0 var(--esp-md); line-height: 1.05;
     text-shadow: 0 4px 26px rgba(0,0,0,.8);
-    animation: tsRise .6s cubic-bezier(.2,.7,.3,1) both;
+    animation: tsRise var(--duree-lente) var(--acc-sortie) both;
   }
   .menu-title span { color: var(--tan); text-shadow: 0 0 34px rgba(243,207,149,.55); }
   .menu-sub {
-    color: var(--txt); opacity: .85; font-size: var(--fs-base); margin: 0 0 7px; line-height: 1.5;
-    animation: tsRise .6s .1s cubic-bezier(.2,.7,.3,1) both;
+    color: var(--txt); opacity: .85; font-size: var(--fs-base); margin: 0 0 7px; line-height: var(--lh-confort);
+    animation: tsRise var(--duree-lente) .1s var(--acc-sortie) both;
   }
   .menu-version {
     color: var(--muted); font-size: var(--fs-xs); letter-spacing: .04em; margin: 0 0 23px;
-    animation: tsRise .6s .13s cubic-bezier(.2,.7,.3,1) both;
+    animation: tsRise var(--duree-lente) .13s var(--acc-sortie) both;
   }
   .menu-actions {
     display: flex; flex-direction: column; gap: 11px;
-    animation: tsRise .6s .16s cubic-bezier(.2,.7,.3,1) both;
+    animation: tsRise var(--duree-lente) .16s var(--acc-sortie) both;
   }
   .menu-btn {
     display: block; width: 100%; text-align: left; cursor: pointer;
     background: linear-gradient(160deg, var(--panel2), var(--panel));
-    border: 1px solid var(--bordure); border-radius: var(--r-lg); padding: 15px 18px;
+    border: 1px solid var(--bordure); border-radius: var(--r-lg); padding: 15px var(--esp-3xl);
     color: var(--txt); font-family: inherit; font-size: var(--fs-lg);
-    transition: transform .15s cubic-bezier(.2,.7,.3,1), border-color .15s, box-shadow .15s;
+    transition: transform var(--duree-breve) var(--acc-sortie), border-color var(--duree-breve), box-shadow var(--duree-breve);
   }
   .menu-btn:hover {
     transform: translateY(-2px); border-color: var(--tan);
     box-shadow: var(--ombre-2);
   }
   .menu-btn.menu-hidden { display: none; }
-  .menu-btn-label { display: block; font-weight: 700; }
+  .menu-btn-label { display: block; font-weight: var(--fw-gras); }
   .menu-btn-detail { display: block; font-size: var(--fs-xs); color: var(--muted); margin-top: 3px; }
   /* La corbeille d'un emplacement : discrète, et assez grande pour le doigt (44 pt). */
   /* Emplacement abîmé : signalé sans dramatiser, et jamais effacé d'office. */
@@ -498,24 +529,24 @@
      évoquer qu'on feuillette. `overflow: hidden` sur le corps empêche la carte de déborder
      pendant qu'elle entre — c'était l'origine du clignotement au changement de joueur. */
   #modalBody { overflow-x: hidden; }
-  .intro-joueur, .intro-accueil { animation: ij-entree .22s cubic-bezier(.22,.61,.36,1); }
+  .intro-joueur, .intro-accueil { animation: ij-entree var(--duree-entree) cubic-bezier(.22,.61,.36,1); }
   @keyframes ij-entree { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
-  .ij-tete { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .ij-tete { display: flex; gap: var(--esp-lg); align-items: center; margin-bottom: var(--esp-lg); }
   /* `height` et non `aspect-ratio` + `max-height` : ce couple rétrécit la LARGEUR. */
   .ij-portrait { height: 84px; width: 84px; object-fit: cover; border-radius: var(--r-md); flex: 0 0 auto; }
   .ij-ident { min-width: 0; }
-  .ij-nom { font-weight: 700; font-size: var(--fs-xl); line-height: 1.2; }
-  .ij-sous { display: flex; gap: 6px; align-items: center; margin: 4px 0 6px; flex-wrap: wrap; }
-  .ij-poste { font-size: var(--fs-xs); padding: 2px 7px; border-radius: var(--r-pilule); color: #fff; }
-  .ij-general { font-size: 26px; font-weight: 800; line-height: 1; }
-  .ij-general-lib { font-size: var(--fs-xs); font-weight: 400; opacity: .6; margin-left: 6px; }
-  .ij-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 6px; }
-  .ij-stat { background: rgba(255,255,255,.05); border-radius: var(--r-md); padding: 6px 8px;
-    display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ij-nom { font-weight: var(--fw-gras); font-size: var(--fs-xl); line-height: 1.2; }
+  .ij-sous { display: flex; gap: var(--esp-xs); align-items: center; margin: var(--esp-2xs) 0 var(--esp-xs); flex-wrap: wrap; }
+  .ij-poste { font-size: var(--fs-xs); padding: var(--esp-3xs) 7px; border-radius: var(--r-pilule); color: var(--blanc); }
+  .ij-general { font-size: 26px; font-weight: var(--fw-noir); line-height: 1; }
+  .ij-general-lib { font-size: var(--fs-xs); font-weight: var(--fw-normal); opacity: .6; margin-left: var(--esp-xs); }
+  .ij-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: var(--esp-xs); }
+  .ij-stat { background: rgba(255,255,255,.05); border-radius: var(--r-md); padding: var(--esp-xs) var(--esp-sm);
+    display: flex; flex-direction: column; gap: var(--esp-3xs); min-width: 0; }
   .ij-lib { font-size: var(--fs-2xs); opacity: .6; text-transform: uppercase; letter-spacing: .4px; }
-  .ij-val { font-size: var(--fs-lg); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ij-club { font-size: var(--fs-2xl); font-weight: 800; margin: 0 0 2px; }
-  .modal-texte-intro { margin-top: 10px; line-height: 1.45; }
+  .ij-val { font-size: var(--fs-lg); font-weight: var(--fw-gras); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ij-club { font-size: var(--fs-2xl); font-weight: var(--fw-noir); margin: 0 0 var(--esp-3xs); }
+  .modal-texte-intro { margin-top: var(--esp-md); line-height: var(--lh-texte); }
   /* Projecteur du tutoriel. 250 : au-dessus de la navigation (200-210), SOUS les toasts
      (300) et les modales (320) — embaucher un coach ouvre une confirmation qui doit rester
      cliquable par-dessus le voile. */
@@ -532,33 +563,33 @@
      bouton du coin en absolu. */
   #tutoBulle { display: none; position: fixed; z-index: calc(var(--z-tuto) + 2); left: 50%; width: min(92vw, 420px);
     background: var(--fond2); border: 1px solid var(--bordure); border-radius: var(--r-lg);
-    padding: 14px 16px; box-shadow: var(--ombre-2); }
+    padding: var(--esp-xl) var(--esp-2xl); box-shadow: var(--ombre-2); }
   #tutoBulle.on { display: block; }
   /* Titre et bouton sur une même ligne, en FLUX. Le bouton était en absolu : il se posait
      par-dessus le texte, qui continuait de couler dessous. */
-  .tuto-tete { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
-  .tuto-titre { font-weight: 800; font-size: var(--fs-xl); color: var(--tan); flex: 1; min-width: 0; }
+  .tuto-tete { display: flex; align-items: flex-start; gap: var(--esp-md); margin-bottom: var(--esp-xs); }
+  .tuto-titre { font-weight: var(--fw-noir); font-size: var(--fs-xl); color: var(--tan); flex: 1; min-width: 0; }
   /* Petit et gris, mais 44 px de haut : c'est le POIDS VISUEL qu'on réduit, jamais la cible
      tactile — la règle Apple ne se négocie pas, et le tutoriel est le premier écran que
      touche un nouveau joueur. */
-  .tuto-passer { flex: 0 0 auto; min-height: 44px; padding: 0 10px;
+  .tuto-passer { flex: 0 0 auto; min-height: 44px; padding: 0 var(--esp-md);
     background: transparent; border: 1px solid #333a44; border-radius: var(--r-md);
     color: var(--muted); font-size: var(--fs-xs); font-family: inherit; cursor: pointer;
     white-space: nowrap; touch-action: manipulation; }
-  .tuto-passer:hover { color: var(--txt); border-color: #4a5058; }
-  .tuto-attente { margin-top: 12px; font-size: var(--fs-sm); color: var(--tan); opacity: .85; }
-  .tuto-texte { line-height: 1.45; font-size: var(--fs-base); }
+  .tuto-passer:hover { color: var(--txt); border-color: var(--bordure-survol); }
+  .tuto-attente { margin-top: var(--esp-lg); font-size: var(--fs-sm); color: var(--tan); opacity: .85; }
+  .tuto-texte { line-height: var(--lh-texte); font-size: var(--fs-base); }
   /* 44 px de haut minimum : c'est la cible tactile d'Apple, et le tutoriel est le premier
      écran que touche un nouveau joueur. */
-  .tuto-pied { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .tuto-pied { display: flex; gap: var(--esp-sm); margin-top: var(--esp-lg); flex-wrap: wrap; }
   .tuto-pied .btn { min-height: 44px; flex: 1 1 auto; }
   /* Résumé de saison. Mêmes conventions que les cartes de l'introduction. */
   .rs-ecran { animation: ij-entree .18s ease-out; }
-  .rs-gros { font-size: var(--fs-2xl); font-weight: 800; margin: 0 0 2px; }
-  .rs-classement { font-size: 30px; font-weight: 800; line-height: 1.1; margin-top: 6px; }
-  .rs-classement span { font-size: var(--fs-md); font-weight: 400; opacity: .6; margin-left: 5px; }
-  .rs-vedette { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
-  .rs-evo { display: block; font-size: var(--fs-xs); font-weight: 600; opacity: .95; }
+  .rs-gros { font-size: var(--fs-2xl); font-weight: var(--fw-noir); margin: 0 0 var(--esp-3xs); }
+  .rs-classement { font-size: 30px; font-weight: var(--fw-noir); line-height: 1.1; margin-top: var(--esp-xs); }
+  .rs-classement span { font-size: var(--fs-md); font-weight: var(--fw-normal); opacity: .6; margin-left: 5px; }
+  .rs-vedette { display: flex; gap: var(--esp-lg); align-items: center; margin-bottom: var(--esp-md); }
+  .rs-evo { display: block; font-size: var(--fs-xs); font-weight: var(--fw-demi); opacity: .95; }
   /* Pastille d'apport. Compacte : elle se loge à côté de la note générale plutôt que dans
      une quinzième colonne, que le tableau ne pourrait pas tenir en 390 px. */
   /* Sous la valeur, en retrait : c'est une information de second plan au moment de choisir,
@@ -569,8 +600,8 @@
      70 % de la pastille. Vert plein comme l'ancienne validation, pour que l'œil y lise
      toujours « ce joueur est aligné », avec le numéro de ligne en prime. */
   .card-ligne { position: absolute; top: 6px; right: 6px; min-width: 20px; height: 20px;
-    font-size: var(--fs-2xs); font-weight: 800; padding: 0 5px; border-radius: var(--r-pilule);
-    background: var(--vert); color: #04210f; display: flex; align-items: center;
+    font-size: var(--fs-2xs); font-weight: var(--fw-noir); padding: 0 5px; border-radius: var(--r-pilule);
+    background: var(--vert); color: var(--sur-vert); display: flex; align-items: center;
     justify-content: center; line-height: 1; }
 
   /* ==================== Tableau des lignes ====================
@@ -580,14 +611,14 @@
 
      Le verdict d'entente est passé SOUS la ligne : à droite, il mangeait la largeur des
      emplacements et les noms se tronquaient. */
-  .lignes-tab { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .lignes-tab { display: flex; flex-direction: column; gap: var(--esp-sm); margin-top: var(--esp-sm); }
   .ligne-bloc { background: var(--panel2); border: 1px solid var(--bordure); border-radius: var(--r-md);
-    padding: 8px; }
+    padding: var(--esp-sm); }
   .ligne-bloc.vide { opacity: .55; }
-  .ligne-tete { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
-  .ligne-nom { font-weight: 800; font-size: var(--fs-sm); letter-spacing: .5px; }
+  .ligne-tete { display: flex; align-items: baseline; gap: var(--esp-sm); margin-bottom: var(--esp-xs); }
+  .ligne-nom { font-weight: var(--fw-noir); font-size: var(--fs-sm); letter-spacing: .5px; }
   .ligne-compo { font-size: var(--fs-2xs); color: var(--muted); }
-  .cal-date { display: block; font-size: var(--fs-xs); color: var(--muted); margin-top: 2px;
+  .cal-date { display: block; font-size: var(--fs-xs); color: var(--muted); margin-top: var(--esp-3xs);
     text-transform: capitalize; }
   /* On NE touche pas à la largeur des tableaux du calendrier. J'avais cru à un débordement
      — les noms de clubs longs semblaient rognés à droite — et j'allais imposer
@@ -599,25 +630,25 @@
   .ligne-compte { font-size: var(--fs-2xs); color: var(--muted); margin-left: auto; }
   /* Une ligne engagée mais incomplète se voit avant le match, pas après : elle sera
      complétée d'office, autant que le joueur sache d'où vient le remplaçant. */
-  .ligne-compte.court { color: var(--rouge); font-weight: 700; }
+  .ligne-compte.court { color: var(--rouge); font-weight: var(--fw-gras); }
   /* QUATRE colonnes à toutes les largeurs : une ligne compte quatre joueurs, et la voir sur
      un seul rang est ce qui fait qu'on lit un tableau et non une liste. Deux rangées en
      téléphone trahissaient la demande d'origine — « genre tableau ». */
-  .ligne-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+  .ligne-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--esp-2xs);
     justify-items: center; }
   /* Largeur plafonnée : sans ce plafond, une tuile faisait 162 px de large pour 74 de haut
      en tablette et le cadrage ne gardait que le visage, maillot coupé. */
-  .ligne-slot { display: flex; flex-direction: column; align-items: center; gap: 2px;
-    background: #12192b; border-radius: var(--r-md); padding: 3px; font-size: var(--fs-2xs); min-width: 0;
+  .ligne-slot { display: flex; flex-direction: column; align-items: center; gap: var(--esp-3xs);
+    background: var(--fond-portrait); border-radius: var(--r-md); padding: 3px; font-size: var(--fs-2xs); min-width: 0;
     max-width: 132px; width: 100%; }
   /* `aspect-ratio` SANS `max-height` : c'est leur combinaison que CLAUDE.md proscrit, parce
      qu'elle rétrécit la LARGEUR de la boîte. Seul, il donne un portrait carré à toutes les
      largeurs, ce qu'aucun `clamp()` sur la hauteur ne sait faire. */
   .slot-photo { position: relative; display: block; width: 100%; }
   .slot-photo img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
-    border-radius: var(--r-sm); display: block; background: #0d1220; }
-  .slot-pos { position: absolute; top: 2px; left: 2px; font-size: var(--fs-3xs); font-weight: 800;
-    padding: 1px 3px; border-radius: 3px; color: #fff; letter-spacing: .3px;
+    border-radius: var(--r-sm); display: block; background: var(--fond-photo); }
+  .slot-pos { position: absolute; top: 2px; left: 2px; font-size: var(--fs-3xs); font-weight: var(--fw-noir);
+    padding: 1px 3px; border-radius: 3px; color: var(--blanc); letter-spacing: .3px;
     box-shadow: var(--ombre-1); }
   /* Un nom court allongé — « Max. Marchand », 73 px de texte pour une case de 72 px en 390 px — passe à la LIGNE au lieu d'être rogné en « Max. Marcha… » :
      « Max. » puis « Marchand », entiers. Pas de réglage au pixel (un espacement de lettres négatif, un retrait de marge) : la largeur d'un texte dépend de la
@@ -631,15 +662,15 @@
      largeur plutôt que de se serrer dans la première. */
   .ligne-libre { grid-column: 1 / -1; }
   .ligne-libre { font-size: var(--fs-xs); color: var(--muted); font-style: italic; }
-  .ligne-cohesion { display: block; margin-top: 6px; padding-top: 6px;
-    border-top: 1px solid #22272f; font-size: var(--fs-xs); font-weight: 700; }
+  .ligne-cohesion { display: block; margin-top: var(--esp-xs); padding-top: var(--esp-xs);
+    border-top: 1px solid var(--filet); font-size: var(--fs-xs); font-weight: var(--fw-gras); }
 
   /* Un rang cliquable doit se voir comme tel : sans le crayon et le curseur, personne
      ne devine qu'on peut ouvrir la ligne. */
   .ligne-bloc.cliquable { cursor: pointer; }
-  .ligne-bloc.cliquable:hover { border-color: #4a5058; }
+  .ligne-bloc.cliquable:hover { border-color: var(--bordure-survol); }
   .ligne-crayon { margin-left: auto; font-size: var(--fs-sm); color: var(--muted); }
-  .ligne-tete .ligne-compte + .ligne-crayon { margin-left: 6px; }
+  .ligne-tete .ligne-compte + .ligne-crayon { margin-left: var(--esp-xs); }
 
   /* ==================== Fenêtre d'édition d'une ligne ==================== */
   /* Grille de tuiles, deux colonnes — le même agencement que le tableau des lignes : c'est
@@ -649,12 +680,12 @@
      d'environ 90 × 44 px parmi dix rangs identiques ; la tuile entière fait 145 × 170 px,
      six fois plus de surface, et il n'y a plus rien à viser. */
   .edit-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px; margin: 6px 0 14px; }
+    gap: var(--esp-sm); margin: var(--esp-xs) 0 var(--esp-xl); }
   .edit-tuile { display: flex; flex-direction: column; align-items: center; gap: 3px;
     background: var(--panel2); border: 2px solid var(--bordure); border-radius: var(--r-lg);
-    padding: 7px 6px 6px; color: var(--txt); font-family: inherit; cursor: pointer;
+    padding: 7px var(--esp-xs) var(--esp-xs); color: var(--txt); font-family: inherit; cursor: pointer;
     text-align: center; width: 100%; }
-  .edit-tuile:hover { border-color: #4a5058; }
+  .edit-tuile:hover { border-color: var(--bordure-survol); }
   .edit-tuile.alignee { border-color: rgba(224,90,90,.45); }
   .edit-tuile.alignee:hover { border-color: var(--rouge); }
   .edit-tuile.dispo:hover, .edit-tuile.sortante:hover { border-color: var(--vert); }
@@ -663,53 +694,53 @@
      boîte — piège déjà payé et consigné dans CLAUDE.md. On donne la hauteur, directement. */
   .tuile-photo { position: relative; display: block; width: 100%; }
   .tuile-photo img { width: 100%; height: clamp(84px, 26vw, 112px); object-fit: cover;
-    border-radius: var(--r-md); display: block; background: #12192b; border: 2px solid var(--bordure-vive); }
-  .tuile-pos { position: absolute; top: 4px; left: 4px; font-size: var(--fs-2xs); font-weight: 800;
-    padding: 2px 5px; border-radius: var(--r-sm); color: #fff; letter-spacing: .3px;
+    border-radius: var(--r-md); display: block; background: var(--fond-portrait); border: 2px solid var(--bordure-vive); }
+  .tuile-pos { position: absolute; top: 4px; left: 4px; font-size: var(--fs-2xs); font-weight: var(--fw-noir);
+    padding: var(--esp-3xs) 5px; border-radius: var(--r-sm); color: var(--blanc); letter-spacing: .3px;
     box-shadow: var(--ombre-1); }
-  .tuile-nom { font-size: var(--fs-sm); font-weight: 700; line-height: 1.15; }
-  .tuile-meta { font-size: var(--fs-xs); color: var(--muted); display: flex; gap: 6px;
+  .tuile-nom { font-size: var(--fs-sm); font-weight: var(--fw-gras); line-height: 1.15; }
+  .tuile-meta { font-size: var(--fs-xs); color: var(--muted); display: flex; gap: var(--esp-xs);
     align-items: baseline; justify-content: center; }
   .tuile-meta b { color: var(--tan); font-size: var(--fs-md); }
   /* L'action reste écrite : une tuile cliquable sans libellé obligerait à deviner. */
-  .tuile-action { font-size: var(--fs-xs); font-weight: 700; margin-top: 2px; }
+  .tuile-action { font-size: var(--fs-xs); font-weight: var(--fw-gras); margin-top: var(--esp-3xs); }
   .edit-tuile.alignee .tuile-action { color: var(--rouge); }
   .edit-tuile.dispo .tuile-action, .edit-tuile.sortante .tuile-action { color: var(--vert); }
 
   /* ==================== Ententes et tensions ==================== */
-  .entente-li { display: flex; align-items: center; gap: 6px; padding: 4px 0;
-    border-bottom: 1px solid #22272f; font-size: var(--fs-sm); flex-wrap: wrap; }
+  .entente-li { display: flex; align-items: center; gap: var(--esp-xs); padding: var(--esp-2xs) 0;
+    border-bottom: 1px solid var(--filet); font-size: var(--fs-sm); flex-wrap: wrap; }
   .entente-li:last-child { border-bottom: none; }
-  .entente-force { font-weight: 700; }
+  .entente-force { font-weight: var(--fw-gras); }
   .entente-portee { font-size: var(--fs-2xs); color: var(--muted); }
   .entente-compte { color: var(--tan); }
 
   /* Le bloc de composition se replie : l'écran Effectif était déjà long. Cible tactile à
      44 px de haut, contrainte Apple. */
   .depliant > summary { cursor: pointer; list-style: none; display: flex; align-items: center;
-    gap: 8px; min-height: 44px; font-weight: 700; user-select: none; }
+    gap: var(--esp-sm); min-height: 44px; font-weight: var(--fw-gras); user-select: none; }
   .depliant > summary::-webkit-details-marker { display: none; }
-  .depliant > summary::after { content: '▾'; margin-left: auto; transition: transform .15s; }
+  .depliant > summary::after { content: '▾'; margin-left: auto; transition: transform var(--duree-breve); }
   .depliant[open] > summary::after { transform: rotate(180deg); }
   /* Surbrillance quand quelque chose a bougé. Replier sans signaler reviendrait à cacher
      l'information, ce qui serait un recul par rapport au bloc toujours ouvert. */
   .depliant.signale > summary { color: var(--tan); }
   .depliant.signale { outline: 1px solid color-mix(in srgb, var(--tan) 55%, transparent);
     outline-offset: 6px; border-radius: var(--r-sm); }
-  .depliant-badge { margin-left: 8px; font-size: var(--fs-2xs); font-weight: 700; padding: 2px 7px;
+  .depliant-badge { margin-left: var(--esp-sm); font-size: var(--fs-2xs); font-weight: var(--fw-gras); padding: var(--esp-3xs) 7px;
     border-radius: var(--r-pilule); background: var(--tan); color: #1a1206; white-space: nowrap; }
   /* Rouge pour une absence, ambre pour une nouveauté : deux natures d'alerte, deux couleurs. */
-  .depliant-badge.alerte { background: var(--rouge); color: #fff; }
+  .depliant-badge.alerte { background: var(--rouge); color: var(--blanc); }
   /* Le rang lui-même se distingue : le badge du titre dit COMBIEN, la ligne dit LESQUELLES. */
   .entente-li.nouvelle { background: color-mix(in srgb, var(--tan) 10%, transparent);
-    border-radius: var(--r-sm); padding-left: 6px; padding-right: 6px; }
-  .entente-neuf { font-size: var(--fs-2xs); font-weight: 700; color: var(--tan);
+    border-radius: var(--r-sm); padding-left: var(--esp-xs); padding-right: var(--esp-xs); }
+  .entente-neuf { font-size: var(--fs-2xs); font-weight: var(--fw-gras); color: var(--tan);
     border: 1px solid color-mix(in srgb, var(--tan) 45%, transparent);
-    padding: 1px 6px; border-radius: var(--r-pilule); white-space: nowrap; }
-  .card-duo { font-size: var(--fs-2xs); margin-top: 2px; white-space: nowrap; overflow: hidden;
+    padding: 1px var(--esp-xs); border-radius: var(--r-pilule); white-space: nowrap; }
+  .card-duo { font-size: var(--fs-2xs); margin-top: var(--esp-3xs); white-space: nowrap; overflow: hidden;
     text-overflow: ellipsis; }
   .duo-plus { color: var(--vert); } .duo-moins { color: var(--rouge); opacity: .8; }
-  .tr-apport { font-size: var(--fs-xs); font-weight: 700; padding: 1px 5px; border-radius: var(--r-pilule);
+  .tr-apport { font-size: var(--fs-xs); font-weight: var(--fw-gras); padding: 1px 5px; border-radius: var(--r-pilule);
     white-space: nowrap; vertical-align: middle; }
   .tr-plus  { color: var(--vert);  background: rgba(60,190,120,.14); }
   .tr-moins { color: var(--txt); opacity: .5; background: rgba(255,255,255,.06); }
@@ -717,9 +748,9 @@
   /* La phrase vient de T('modale.toucher') via data-tap : en dur ici, elle restait en
      français quand le jeu passait en anglais. */
   .modal-tapable::after { content: attr(data-tap); display: block;
-    margin-top: 10px; font-size: var(--fs-xs); opacity: .55; text-align: center; }
-  .modal-lettre { line-height: 1.45; }
-  .modal-lettre img.portrait-thumb { vertical-align: middle; margin-right: 6px; }
+    margin-top: var(--esp-md); font-size: var(--fs-xs); opacity: .55; text-align: center; }
+  .modal-lettre { line-height: var(--lh-texte); }
+  .modal-lettre img.portrait-thumb { vertical-align: middle; margin-right: var(--esp-xs); }
   /* Le conteneur neutre d'un emplacement : il ne porte AUCUN comportement, il sert de repère
      de position aux deux boutons qu'il contient (C6). */
   .menu-slot { position: relative; }
@@ -741,11 +772,11 @@
   .menu-btn-primary .menu-btn-label { color: var(--vert); }
   .menu-foot {
     color: var(--muted); font-size: var(--fs-xs); margin-top: 22px; line-height: 1.6;
-    animation: tsRise .6s .22s cubic-bezier(.2,.7,.3,1) both;
+    animation: tsRise var(--duree-lente) .22s var(--acc-sortie) both;
   }
   .ts-back {
     background: none; border: none; color: var(--muted); font-family: inherit; font-size: var(--fs-sm);
-    cursor: pointer; padding: 4px 8px; text-decoration: underline; margin-top: 2px;
+    cursor: pointer; padding: var(--esp-2xs) var(--esp-sm); text-decoration: underline; margin-top: var(--esp-3xs);
   }
   .ts-back:hover { color: var(--txt); }
   @media (max-width: 480px) {
@@ -763,7 +794,7 @@
 
   /* --- Bandeau héros : image de stade + léger zoom lent, dégradé de lisibilité --- */
   #teamSelectScreen .ts-hero {
-    position: relative; padding: 72px 16px 40px; text-align: center; overflow: hidden;
+    position: relative; padding: 72px var(--esp-2xl) 40px; text-align: center; overflow: hidden;
   }
   #teamSelectScreen .ts-hero-bg {
     position: absolute; inset: -4%;
@@ -783,25 +814,25 @@
   #teamSelectScreen .ts-hero-inner { position: relative; z-index: 2; }
 
   .ts-title {
-    font-size: 46px; font-weight: 800; letter-spacing: 1px; margin: 0 0 8px; line-height: 1.05;
+    font-size: 46px; font-weight: var(--fw-noir); letter-spacing: 1px; margin: 0 0 var(--esp-sm); line-height: 1.05;
     text-shadow: 0 4px 26px rgba(0,0,0,.75);
-    animation: tsRise .6s cubic-bezier(.2,.7,.3,1) both;
+    animation: tsRise var(--duree-lente) var(--acc-sortie) both;
   }
   .ts-title span { color: var(--tan); text-shadow: 0 0 34px rgba(243,207,149,.55); }
   .ts-tagline {
     color: var(--tan); font-size: var(--fs-sm); letter-spacing: 3.5px; text-transform: uppercase;
-    margin-bottom: 8px; opacity: .9; animation: tsRise .6s .07s cubic-bezier(.2,.7,.3,1) both;
+    margin-bottom: var(--esp-sm); opacity: .9; animation: tsRise var(--duree-lente) .07s var(--acc-sortie) both;
   }
   .ts-hero-stats {
-    display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin: 14px 0 16px;
-    animation: tsRise .6s .12s cubic-bezier(.2,.7,.3,1) both;
+    display: flex; gap: var(--esp-3xl); justify-content: center; flex-wrap: wrap; margin: var(--esp-xl) 0 var(--esp-2xl);
+    animation: tsRise var(--duree-lente) .12s var(--acc-sortie) both;
   }
   .ts-hero-stat { text-align: center; }
   .ts-hero-stat b { display: block; font-size: var(--fs-2xl); color: var(--txt); line-height: 1.1; }
   .ts-hero-stat span { font-size: var(--fs-2xs); text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); }
   .ts-sub {
-    color: var(--txt); font-size: var(--fs-md); max-width: 600px; margin: 0 auto; opacity: .88; line-height: 1.55;
-    animation: tsRise .6s .17s cubic-bezier(.2,.7,.3,1) both;
+    color: var(--txt); font-size: var(--fs-md); max-width: 600px; margin: 0 auto; opacity: .88; line-height: var(--lh-ample);
+    animation: tsRise var(--duree-lente) .17s var(--acc-sortie) both;
   }
   .ts-sub b { color: var(--tan); }
   @keyframes tsRise {
@@ -811,22 +842,22 @@
 
   /* --- Barre de recherche + filtres par division --- */
   .ts-controls {
-    max-width: 980px; margin: -6px auto 22px; padding: 0 16px;
-    display: flex; flex-direction: column; gap: 12px; align-items: center;
-    animation: tsRise .6s .22s cubic-bezier(.2,.7,.3,1) both;
+    max-width: 980px; margin: -6px auto 22px; padding: 0 var(--esp-2xl);
+    display: flex; flex-direction: column; gap: var(--esp-lg); align-items: center;
+    animation: tsRise var(--duree-lente) .22s var(--acc-sortie) both;
   }
   .ts-search {
-    width: 100%; max-width: 380px; min-height: 44px; padding: 11px 16px; border-radius: var(--r-pilule);
+    width: 100%; max-width: 380px; min-height: 44px; padding: 11px var(--esp-2xl); border-radius: var(--r-pilule);
     background: var(--panel2); border: 1px solid var(--bordure); color: var(--txt); font-size: var(--fs-saisie);
-    font-family: inherit; text-align: center; transition: border-color .15s;
+    font-family: inherit; text-align: center; transition: border-color var(--duree-breve);
   }
   .ts-search:focus { border-color: var(--bleu); }
   .ts-search::placeholder { color: var(--muted); }
   .ts-chips { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
   .ts-chip {
-    padding: 6px 13px; border-radius: var(--r-pilule); font-size: var(--fs-xs); font-weight: 600; cursor: pointer;
+    padding: var(--esp-xs) 13px; border-radius: var(--r-pilule); font-size: var(--fs-xs); font-weight: var(--fw-demi); cursor: pointer;
     background: var(--panel2); border: 1px solid var(--bordure); color: var(--muted);
-    transition: all .15s; text-transform: uppercase; letter-spacing: .6px;
+    transition: all var(--duree-breve); text-transform: uppercase; letter-spacing: .6px;
   }
   .ts-chip:hover { color: var(--txt); border-color: var(--bordure-vive); }
   .ts-chip.active { color: var(--noir); background: var(--chip-color, var(--tan)); border-color: var(--chip-color, var(--tan)); }
@@ -836,7 +867,7 @@
      glisse pas. Quatre pixels de marge : l'anneau de focus déborde de 4 px, et une piste qui défile rogne. */
   @media (max-width: 760px) {
     .ts-chips { flex-wrap: nowrap; justify-content: flex-start; width: 100%; overflow-x: auto;
-      overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px; }
+      overscroll-behavior-x: contain; scrollbar-width: none; padding: var(--esp-2xs); }
     .ts-chips::-webkit-scrollbar { display: none; }
     .ts-chip { flex: 0 0 auto; white-space: nowrap; }
   }
@@ -850,22 +881,22 @@
   .ts-chip { scroll-margin-top: calc(12px + env(safe-area-inset-top, 0px)); scroll-margin-inline: 4px; }
 
   /* --- Grilles de clubs --- */
-  .ts-inner { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+  .ts-inner { max-width: 980px; margin: 0 auto; padding: 0 var(--esp-2xl); }
   .ts-div-block { margin-bottom: 32px; }
   .ts-div-block.ts-hidden { display: none; }
   .ts-div-title {
-    font-size: var(--fs-sm); font-weight: 700; margin-bottom: 13px; padding-bottom: 8px; text-transform: uppercase;
-    letter-spacing: 1.6px; display: flex; align-items: center; gap: 10px;
+    font-size: var(--fs-sm); font-weight: var(--fw-gras); margin-bottom: 13px; padding-bottom: var(--esp-sm); text-transform: uppercase;
+    letter-spacing: 1.6px; display: flex; align-items: center; gap: var(--esp-md);
     border-bottom: 2px solid var(--div-color, var(--bordure));
   }
-  .ts-div-badge { font-size: var(--fs-2xs); font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; }
-  .ts-team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .ts-div-badge { font-size: var(--fs-2xs); font-weight: var(--fw-moyen); color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .ts-team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--esp-md); }
   .ts-team-card {
     position: relative; background: linear-gradient(160deg, var(--panel2), var(--panel));
-    border: 1px solid var(--bordure); border-radius: var(--r-lg); padding: 15px 10px 13px;
+    border: 1px solid var(--bordure); border-radius: var(--r-lg); padding: 15px var(--esp-md) 13px;
     cursor: pointer; text-align: center; overflow: hidden;
-    transition: transform .16s cubic-bezier(.2,.7,.3,1), border-color .16s, box-shadow .16s;
-    animation: tsPop .4s cubic-bezier(.2,.7,.3,1) both;
+    transition: transform var(--duree-breve) var(--acc-sortie), border-color var(--duree-breve), box-shadow var(--duree-breve);
+    animation: tsPop .4s var(--acc-sortie) both;
   }
   .ts-team-card.ts-hidden { display: none; }
   @keyframes tsPop {
@@ -873,7 +904,7 @@
     to   { opacity: 1; transform: none; }
   }
   .ts-team-card::before {
-    content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .16s;
+    content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity var(--duree-breve);
     background: radial-gradient(ellipse at 50% 0%, var(--div-color, var(--tan)), transparent 72%);
   }
   .ts-team-card:hover {
@@ -883,18 +914,18 @@
   .ts-team-card:hover::before { opacity: .13; }
   .ts-team-card > * { position: relative; z-index: 1; }
   .ts-crest {
-    width: 54px; height: 54px; border-radius: var(--r-rond); margin: 0 auto 10px;
+    width: 54px; height: 54px; border-radius: var(--r-rond); margin: 0 auto var(--esp-md);
     display: flex; align-items: center; justify-content: center;
     background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--div-color, var(--tan)) 38%, var(--panel2)), var(--panel));
     border: 2px solid var(--div-color, var(--tan));
-    font-weight: 800; font-size: var(--fs-lg); letter-spacing: .5px; color: var(--txt);
-    transition: transform .16s cubic-bezier(.2,.7,.3,1), box-shadow .16s;
+    font-weight: var(--fw-noir); font-size: var(--fs-lg); letter-spacing: .5px; color: var(--txt);
+    transition: transform var(--duree-breve) var(--acc-sortie), box-shadow var(--duree-breve);
   }
   .ts-team-card:hover .ts-crest {
     transform: scale(1.09);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--div-color, var(--tan)) 22%, transparent);
   }
-  .ts-team-name { font-size: var(--fs-sm); font-weight: 600; line-height: 1.28; }
+  .ts-team-name { font-size: var(--fs-sm); font-weight: var(--fw-demi); line-height: 1.28; }
   /* La ville sous le nom : discrète, mais c'est elle qui permet de se repérer parmi
      184 clubs dont les surnoms ne disent pas la géographie. */
   /* Le tableau de division : six colonnes dans 390 px. Sans largeur fixe, la colonne des
@@ -902,7 +933,7 @@
      et poussait Poule, J, Pts et Diff hors du cadre, invisibles. Le contrôle de
      débordement des tests ne le voyait pas : le dépassement était interne à la table. */
   .tbl-division { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--fs-sm); }
-  .tbl-division th, .tbl-division td { padding: 3px 2px; text-align: center; }
+  .tbl-division th, .tbl-division td { padding: 3px var(--esp-3xs); text-align: center; }
   /* `max-width: 0` est l'astuce qui rend l'ellipse effective dans une cellule de tableau :
      sans elle la cellule se dimensionne sur son contenu — mesuré à 261 px pour un tableau
      de 340 — et pousse les colonnes chiffrées hors du cadre, quel que soit table-layout. */
@@ -912,17 +943,17 @@
   .tbl-division th:nth-child(1), .tbl-division td:nth-child(1) { width: 30px; }
   .tbl-division th:nth-child(3), .tbl-division td:nth-child(3) { width: 52px; }
   .tbl-division th:nth-child(4), .tbl-division td:nth-child(4) { width: 40px; }
-  .ts-team-ville { font-size: var(--fs-xs); color: var(--muted); margin-top: 2px;
+  .ts-team-ville { font-size: var(--fs-xs); color: var(--muted); margin-top: var(--esp-3xs);
                    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ts-team-card.ts-defaut { border-color: var(--vert); }
   .ts-team-card.ts-defaut .ts-crest { border-color: var(--vert);
     background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--vert) 38%, var(--panel2)), var(--panel)); }
   .ts-team-card.ts-defaut::before { background: radial-gradient(ellipse at 50% 0%, var(--vert), transparent 72%); }
   .ts-flag {
-    display: inline-block; margin-top: 6px; font-size: var(--fs-3xs); text-transform: uppercase;
-    letter-spacing: .8px; color: var(--vert); font-weight: 700;
+    display: inline-block; margin-top: var(--esp-xs); font-size: var(--fs-3xs); text-transform: uppercase;
+    letter-spacing: .8px; color: var(--vert); font-weight: var(--fw-gras);
   }
-  .ts-empty { text-align: center; color: var(--muted); padding: 40px 16px; font-size: var(--fs-base); }
+  .ts-empty { text-align: center; color: var(--muted); padding: 40px var(--esp-2xl); font-size: var(--fs-base); }
   /* Le message ne dit « aucun club » que s'il n'y en a aucun : `tsApplyFilters` bascule cette classe, et la
      règle manquait depuis la v57 — il restait affiché sous les clubs trouvés (v197, seconde relecture). */
   .ts-empty.ts-hidden { display: none; }
@@ -931,40 +962,40 @@
   .ts-confirm-overlay {
     display: none; position: fixed; inset: 0; z-index: var(--z-confirmation); background: rgba(4,6,10,.86);
     /* Même montage, même correction : la double confirmation perdait son titre en 667×320. */
-    align-items: safe center; justify-content: center; padding: 16px; backdrop-filter: blur(4px);
+    align-items: safe center; justify-content: center; padding: var(--esp-2xl); backdrop-filter: blur(4px);
     overflow-y: auto; overflow-x: hidden;
   }
-  .ts-confirm-overlay.show { display: flex; animation: tsFade .2s both; }
+  .ts-confirm-overlay.show { display: flex; animation: tsFade var(--duree-fondu) both; }
   @keyframes tsFade { from { opacity: 0; } to { opacity: 1; } }
   .ts-confirm-box {
     background: linear-gradient(160deg, var(--panel2), var(--panel)); border: 1px solid var(--bordure);
     border-radius: var(--r-xl); padding: 30px 30px 26px; max-width: 390px; width: 100%; text-align: center;
     box-shadow: var(--ombre-3);
-    animation: tsPopIn .28s cubic-bezier(.2,.8,.3,1) both;
+    animation: tsPopIn .28s var(--acc-ressort) both;
   }
   @keyframes tsPopIn {
     from { opacity: 0; transform: translateY(16px) scale(.95); }
     to   { opacity: 1; transform: none; }
   }
   .ts-confirm-crest {
-    width: 70px; height: 70px; border-radius: var(--r-rond); margin: 0 auto 14px;
+    width: 70px; height: 70px; border-radius: var(--r-rond); margin: 0 auto var(--esp-xl);
     display: flex; align-items: center; justify-content: center;
     background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--div-color, var(--tan)) 38%, var(--panel2)), var(--panel));
-    border: 2px solid var(--div-color, var(--tan)); font-weight: 800; font-size: 21px; color: var(--txt);
+    border: 2px solid var(--div-color, var(--tan)); font-weight: var(--fw-noir); font-size: 21px; color: var(--txt);
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--div-color, var(--tan)) 12%, transparent);
   }
   .ts-confirm-lead { color: var(--muted); font-size: var(--fs-md); margin: 0; }
-  .ts-confirm-name { font-size: 22px; font-weight: 700; color: var(--tan); margin: 4px 0 6px; }
-  .ts-confirm-origin { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 14px; }
-  .ts-confirm-note { color: var(--muted); font-size: var(--fs-sm); margin-bottom: 20px; line-height: 1.5; }
-  .ts-confirm-btns { display: flex; gap: 10px; justify-content: center; }
+  .ts-confirm-name { font-size: 22px; font-weight: var(--fw-gras); color: var(--tan); margin: var(--esp-2xs) 0 var(--esp-xs); }
+  .ts-confirm-origin { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: var(--esp-xl); }
+  .ts-confirm-note { color: var(--muted); font-size: var(--fs-sm); margin-bottom: 20px; line-height: var(--lh-confort); }
+  .ts-confirm-btns { display: flex; gap: var(--esp-md); justify-content: center; }
 
   @media (max-width: 480px) {
     .ts-title { font-size: 27px; }
     .ts-tagline { font-size: var(--fs-3xs); letter-spacing: 2.2px; }
-    #teamSelectScreen .ts-hero { padding: calc(46px + env(safe-area-inset-top, 0px)) 14px 26px; }
+    #teamSelectScreen .ts-hero { padding: calc(46px + env(safe-area-inset-top, 0px)) var(--esp-xl) 26px; }
     .ts-hero-stat b { font-size: var(--fs-xl); }
-    .ts-team-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px; }
+    .ts-team-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: var(--esp-sm); }
   }
 
   /* ==================== Notifications : toasts et modales ====================
@@ -975,22 +1006,22 @@
   #toastStack {
     position: fixed; z-index: var(--z-toast); left: 0; right: 0;
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    padding-left: calc(12px + env(safe-area-inset-left, 0px));
-    padding-right: calc(12px + env(safe-area-inset-right, 0px));
-    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding-left: calc(var(--esp-lg) + env(safe-area-inset-left, 0px));
+    padding-right: calc(var(--esp-lg) + env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; align-items: center; gap: var(--esp-sm);
     pointer-events: none;
   }
   .toast {
     pointer-events: auto; max-width: 430px; width: 100%;
     background: linear-gradient(160deg, var(--panel2), var(--panel));
     border: 1px solid var(--bordure); border-left: 3px solid var(--muted);
-    border-radius: var(--r-md); padding: 11px 14px;
-    font-size: var(--fs-md); line-height: 1.45; color: var(--txt);
+    border-radius: var(--r-md); padding: 11px var(--esp-xl);
+    font-size: var(--fs-md); line-height: var(--lh-texte); color: var(--txt);
     box-shadow: var(--ombre-2);
-    display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
-    animation: toastIn .22s cubic-bezier(.2,.8,.3,1) both;
+    display: flex; gap: var(--esp-md); align-items: flex-start; cursor: pointer;
+    animation: toastIn var(--duree-entree) var(--acc-ressort) both;
   }
-  .toast.out { animation: toastOut .2s ease-in forwards; }
+  .toast.out { animation: toastOut var(--duree-fondu) ease-in forwards; }
   .toast-ico { flex: 0 0 auto; font-size: var(--fs-lg); }
   .toast-msg { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   .toast.warn { border-left-color: var(--tan); }
@@ -1004,21 +1035,21 @@
     display: none; position: fixed; inset: 0; z-index: var(--z-modale);
     background: rgba(4,6,10,.86); backdrop-filter: blur(4px);
     align-items: center; justify-content: center;
-    padding-top: calc(16px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    padding-left: calc(16px + env(safe-area-inset-left, 0px));
-    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+    padding-top: calc(var(--esp-2xl) + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(var(--esp-2xl) + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(var(--esp-2xl) + env(safe-area-inset-left, 0px));
+    padding-right: calc(var(--esp-2xl) + env(safe-area-inset-right, 0px));
   }
-  #modalOverlay.show { display: flex; animation: tsFade .2s both; }
+  #modalOverlay.show { display: flex; animation: tsFade var(--duree-fondu) both; }
   .modal-box {
     background: linear-gradient(160deg, var(--panel2), var(--panel));
     border: 1px solid var(--bordure); border-radius: var(--r-xl);
     max-width: 440px; width: 100%; max-height: 100%;
     display: flex; flex-direction: column; overflow: hidden;
     box-shadow: var(--ombre-3);
-    animation: tsPopIn .28s cubic-bezier(.2,.8,.3,1) both;
+    animation: tsPopIn .28s var(--acc-ressort) both;
   }
-  .modal-head { padding: 20px 22px 0; display: flex; gap: 10px; align-items: center; }
+  .modal-head { padding: 20px 22px 0; display: flex; gap: var(--esp-md); align-items: center; }
   .modal-ico { font-size: var(--fs-2xl); flex: 0 0 auto; }
   /* Pictogramme d'ICONES_IMG posé dans du texte : il suit le corps de la police qui l'entoure. */
   .picto { width: 1.15em; height: 1.15em; display: inline-block; vertical-align: -0.2em; }
@@ -1039,57 +1070,57 @@
   .modal-box.bad  .modal-title { color: var(--rouge); }
   .modal-box.good .modal-title { color: var(--vert); }
   .modal-body {
-    padding: 14px 22px 6px; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    font-size: var(--fs-md); line-height: 1.55; color: var(--txt);
+    padding: var(--esp-xl) 22px var(--esp-xs); overflow-y: auto; -webkit-overflow-scrolling: touch;
+    font-size: var(--fs-md); line-height: var(--lh-ample); color: var(--txt);
   }
   .modal-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .modal-foot { padding: 16px 22px 20px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
-  .modal-foot .btn { padding: 9px 18px; font-size: var(--fs-md); }
+  .modal-foot { padding: var(--esp-2xl) 22px 20px; display: flex; gap: var(--esp-md); justify-content: flex-end; flex-wrap: wrap; }
+  .modal-foot .btn { padding: 9px var(--esp-3xl); font-size: var(--fs-md); }
 
   /* Blocs de contenu structuré pour les annonces de fin de saison, playoffs, Coupe */
   .modal-sub {
     color: var(--muted); font-size: var(--fs-2xs); text-transform: uppercase;
-    letter-spacing: 1.2px; margin: 16px 0 8px;
+    letter-spacing: 1.2px; margin: var(--esp-2xl) 0 var(--esp-sm);
   }
-  .modal-body > .modal-sub:first-child { margin-top: 2px; }
-  .modal-note { color: var(--muted); font-size: var(--fs-sm); margin: 0 0 10px; }
+  .modal-body > .modal-sub:first-child { margin-top: var(--esp-3xs); }
+  .modal-note { color: var(--muted); font-size: var(--fs-sm); margin: 0 0 var(--esp-md); }
   .modal-list { list-style: none; margin: 0; padding: 0; }
   .modal-list li {
-    display: flex; align-items: baseline; gap: 10px; padding: 7px 11px;
+    display: flex; align-items: baseline; gap: var(--esp-md); padding: 7px 11px;
     border-radius: var(--r-sm); background: rgba(255,255,255,.035); margin-bottom: 5px; font-size: var(--fs-md);
   }
   .modal-list li .rk { flex: 0 0 22px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .modal-list li .nm { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   .modal-list li.me { background: color-mix(in srgb, var(--bleu) 16%, transparent); border: 1px solid color-mix(in srgb, var(--bleu) 40%, transparent); }
-  .modal-list li.me .nm { color: var(--bleu); font-weight: 700; }
+  .modal-list li.me .nm { color: var(--bleu); font-weight: var(--fw-gras); }
   .modal-stat {
-    display: flex; justify-content: space-between; gap: 12px; padding: 8px 11px;
+    display: flex; justify-content: space-between; gap: var(--esp-lg); padding: var(--esp-sm) 11px;
     border-radius: var(--r-sm); background: rgba(255,255,255,.035); margin-bottom: 5px; font-size: var(--fs-md);
   }
   .modal-stat span:first-child { color: var(--muted); }
-  .modal-stat span:last-child { color: var(--tan); font-weight: 600; text-align: right; }
+  .modal-stat span:last-child { color: var(--tan); font-weight: var(--fw-demi); text-align: right; }
   .modal-flash {
-    padding: 12px 14px; border-radius: var(--r-md); margin-bottom: 8px; font-size: var(--fs-md);
-    background: rgba(255,255,255,.04); border-left: 3px solid var(--muted); line-height: 1.5;
+    padding: var(--esp-lg) var(--esp-xl); border-radius: var(--r-md); margin-bottom: var(--esp-sm); font-size: var(--fs-md);
+    background: rgba(255,255,255,.04); border-left: 3px solid var(--muted); line-height: var(--lh-confort);
   }
   /* Le TITRE seul, premier enfant : « .modal-flash b » attrapait le gras de la phrase (dixième relecture). */
-  .modal-flash > b:first-child { display: block; font-size: var(--fs-base); margin-bottom: 2px; }
+  .modal-flash > b:first-child { display: block; font-size: var(--fs-base); margin-bottom: var(--esp-3xs); }
   .modal-flash.good { border-left-color: var(--vert); } .modal-flash.good > b:first-child { color: var(--vert); }
   .modal-flash.warn { border-left-color: var(--tan);  } .modal-flash.warn > b:first-child { color: var(--tan); }
   .modal-flash.bad  { border-left-color: var(--rouge);} .modal-flash.bad > b:first-child  { color: var(--rouge); }
   .modal-score {
-    display: flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: var(--r-sm);
+    display: flex; align-items: center; gap: var(--esp-sm); padding: 7px 11px; border-radius: var(--r-sm);
     background: rgba(255,255,255,.035); margin-bottom: 5px; font-size: var(--fs-sm);
   }
   .modal-score .h, .modal-score .a { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
   .modal-score .a { text-align: right; }
-  .modal-score .g { flex: 0 0 auto; color: var(--tan); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .modal-score .w { color: var(--txt); font-weight: 600; }
+  .modal-score .g { flex: 0 0 auto; color: var(--tan); font-weight: var(--fw-gras); font-variant-numeric: tabular-nums; }
+  .modal-score .w { color: var(--txt); font-weight: var(--fw-demi); }
 
   @media (max-width: 480px) {
     .modal-head  { padding-left: 17px; padding-right: 17px; padding-top: 17px; }
     .modal-body  { padding-left: 17px; padding-right: 17px; }
-    .modal-foot  { padding: 14px 17px 17px; }
+    .modal-foot  { padding: var(--esp-xl) 17px 17px; }
     .modal-title { font-size: var(--fs-lg); padding-bottom: 0; }
     .modal-foot .btn { flex: 1 1 auto; text-align: center; }
     .toast { font-size: var(--fs-md); }
@@ -1101,15 +1132,15 @@
      et des 48 dp de Material. */
 
   body.game-started header { padding: 0; display: block; }
-  .hd-main { display: flex; align-items: center; gap: 10px;
-             padding: 10px calc(13px + env(safe-area-inset-right,0px)) 10px calc(13px + env(safe-area-inset-left,0px));
-             padding-top: calc(10px + env(safe-area-inset-top,0px)); }
+  .hd-main { display: flex; align-items: center; gap: var(--esp-md);
+             padding: var(--esp-md) calc(13px + env(safe-area-inset-right,0px)) var(--esp-md) calc(13px + env(safe-area-inset-left,0px));
+             padding-top: calc(var(--esp-md) + env(safe-area-inset-top,0px)); }
   .hd-crest { width: 36px; height: 36px; flex: 0 0 auto; border-radius: var(--r-rond);
     display: flex; align-items: center; justify-content: center; font-size: var(--fs-sm);
-    font-weight: 800; color: var(--noir);
+    font-weight: var(--fw-noir); color: var(--noir);
     background: radial-gradient(circle at 34% 28%, var(--tan), #c9a468); }
   .hd-txt { flex: 1 1 auto; min-width: 0; }
-  .hd-club { font-size: var(--fs-base); font-weight: 700; letter-spacing: .3px;
+  .hd-club { font-size: var(--fs-base); font-weight: var(--fw-gras); letter-spacing: .3px;
              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hd-sub { font-size: var(--fs-2xs); color: var(--muted); white-space: nowrap;
             overflow: hidden; text-overflow: ellipsis; }
@@ -1126,14 +1157,14 @@
   .hd-btn .hd-ico { width: 30px; height: 30px; display: block; }
   .vide .rond .rond-ico { width: 38px; height: 38px; display: block; }
   .hd-btn b { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px;
-    border-radius: var(--r-md); background: var(--rouge); color: #fff; font-size: var(--fs-2xs);
-    line-height: 18px; font-weight: 700; }
+    border-radius: var(--r-md); background: var(--rouge); color: var(--blanc); font-size: var(--fs-2xs);
+    line-height: 18px; font-weight: var(--fw-gras); }
   .hd-btn b:empty { display: none; }
   /* La seconde rangée du bandeau : `.hd-main` rattrape les insets au-dessus, celle-ci ne les avait
      pas. Un retrait par CÔTÉ, jamais un raccourci — un raccourci les remettrait à zéro. */
   .hd-stats { display: flex; border-top: 1px solid rgba(255,255,255,.07);
     padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
-  .hd-stat { flex: 1 1 0; min-width: 0; padding: 6px 3px 7px; text-align: center; }
+  .hd-stat { flex: 1 1 0; min-width: 0; padding: var(--esp-xs) 3px 7px; text-align: center; }
   .hd-stat span { display: block; font-size: var(--fs-xs); color: var(--muted);
                   text-transform: uppercase; letter-spacing: .7px; }
   .hd-stat b { display: block; font-size: var(--fs-sm); color: var(--tan);
@@ -1153,12 +1184,12 @@
     flex: 1 1 0; min-width: 0; min-height: 58px; border: 0; border-radius: 0;
     background: none; color: var(--muted); font-family: inherit; font-size: var(--fs-2xs);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 3px; padding: 7px 2px; cursor: pointer; position: relative;
+    gap: 3px; padding: 7px var(--esp-3xs); cursor: pointer; position: relative;
   }
   nav button[data-nav] .ic { font-size: var(--fs-2xl); line-height: 1; }
   nav button[data-nav] .lb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
                              max-width: 100%; }
-  nav button[data-nav].active { background: none; color: var(--bleu); font-weight: 700; }
+  nav button[data-nav].active { background: none; color: var(--bleu); font-weight: var(--fw-gras); }
   nav button[data-nav].active::before { content: ''; position: absolute; top: 0;
     left: 22%; right: 22%; height: 2.5px; background: var(--bleu); border-radius: 0 0 var(--r-xs) var(--r-xs); }
   nav button[data-nav].notify::after { content: ''; position: absolute; top: 7px;
@@ -1169,13 +1200,13 @@
   body.game-started main { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
 
   /* sous-onglets du groupe Compétition */
-  #subnav { display: none; gap: 6px; padding: 9px 0 3px; }
+  #subnav { display: none; gap: var(--esp-xs); padding: 9px 0 3px; }
   #subnav.show { display: flex; }
   #subnav button { flex: 1 1 0; min-height: 44px; border-radius: var(--r-md);
     border: 1px solid var(--bordure); background: var(--panel2); color: var(--txt);
     font-family: inherit; font-size: var(--fs-sm); cursor: pointer; }
-  #subnav button.active { background: var(--bleu); color: #04121f;
-                          font-weight: 700; border-color: var(--bleu); }
+  #subnav button.active { background: var(--bleu); color: var(--sur-bleu);
+                          font-weight: var(--fw-gras); border-color: var(--bleu); }
   #subnav button.notify { border-color: var(--tan); }
 
   /* bouton d'action flottant */
@@ -1183,8 +1214,8 @@
     position: fixed; z-index: var(--z-bouton-flottant); right: calc(14px + env(safe-area-inset-right, 0px));
     bottom: calc(72px + env(safe-area-inset-bottom, 0px));
     max-width: calc(100% - 28px); min-height: 52px; padding: 0 20px; border: 0;
-    border-radius: var(--r-pilule); background: var(--bleu); color: #04121f;
-    font-family: inherit; font-size: var(--fs-md); font-weight: 800; cursor: pointer;
+    border-radius: var(--r-pilule); background: var(--bleu); color: var(--sur-bleu);
+    font-family: inherit; font-size: var(--fs-md); font-weight: var(--fw-noir); cursor: pointer;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     box-shadow: 0 10px 26px -6px rgba(0,173,233,.6);
   }
@@ -1206,17 +1237,17 @@
   #drawer.show { display: block; animation: tsFade .18s both; }
   .drawer-in { position: absolute; left: 0; right: 0; bottom: 0;
     background: var(--panel2); border-top: 1px solid var(--bordure);
-    border-radius: var(--r-xl) var(--r-xl) 0 0; padding: 8px 12px 14px;
-    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    animation: drawerUp .22s cubic-bezier(.2,.8,.3,1) both; }
+    border-radius: var(--r-xl) var(--r-xl) 0 0; padding: var(--esp-sm) var(--esp-lg) var(--esp-xl);
+    padding-bottom: calc(var(--esp-2xl) + env(safe-area-inset-bottom, 0px));
+    animation: drawerUp var(--duree-entree) var(--acc-ressort) both; }
   @keyframes drawerUp { from { transform: translateY(100%); } to { transform: none; } }
   .drawer-grab { width: 38px; height: 4px; border-radius: 2px; background: var(--bordure);
-    margin: 4px auto 12px; position: relative; cursor: pointer; touch-action: manipulation; }
+    margin: var(--esp-2xs) auto var(--esp-lg); position: relative; cursor: pointer; touch-action: manipulation; }
   /* La poignée ne mesure que 4 px de haut ; sa zone tactile en fait 44, comme l'exige
      Apple. Une poignée qu'on ne peut pas viser est une fausse promesse. */
   .drawer-grab::after { content: ''; position: absolute; left: -60px; right: -60px;
     top: -20px; bottom: -20px; }
-  .drawer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .drawer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-sm); }
   .drawer-grid button { min-height: 76px; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 5px; background: var(--panel);
     border: 1px solid var(--bordure); border-radius: var(--r-lg); color: var(--txt);
@@ -1227,8 +1258,8 @@
     width: 8px; height: 8px; border-radius: var(--r-rond); background: var(--tan); }
 
   /* réglage du son, dans le tiroir */
-  .drawer-audio { display: flex; align-items: center; gap: 11px; margin-top: 10px;
-    padding: 11px 12px; background: var(--panel); border: 1px solid var(--bordure); border-radius: var(--r-lg); }
+  .drawer-audio { display: flex; align-items: center; gap: 11px; margin-top: var(--esp-md);
+    padding: 11px var(--esp-lg); background: var(--panel); border: 1px solid var(--bordure); border-radius: var(--r-lg); }
   .drawer-audio button { min-width: 44px; min-height: 44px; border-radius: var(--r-md);
     border: 1px solid var(--bordure); background: var(--panel2); color: var(--txt);
     font-size: var(--fs-xl); cursor: pointer; font-family: inherit; }
@@ -1241,7 +1272,7 @@
      touche qu'à la hauteur et au rembourrage — ni la couleur, ni la bordure, ni la
      place qu'ils occupent dans les grilles. */
   @media (max-width: 760px), (pointer: coarse) {
-    body.game-started .btn { min-height: 44px; padding: 10px 14px; font-size: var(--fs-md); }
+    body.game-started .btn { min-height: 44px; padding: var(--esp-md) var(--esp-xl); font-size: var(--fs-md); }
     body.game-started select,
     body.game-started input[type=number],
     body.game-started input[type=text] { min-height: 44px; }
@@ -1252,7 +1283,11 @@
     .ts-chip { min-height: 44px; display: inline-flex; align-items: center; }
     /* Hors partie, `body.game-started .btn` ne s'applique pas : « Annuler » et « C'est
        parti » de la confirmation du club faisaient 26 px, le lien de retour 23. */
-    .ts-confirm-btns .btn { min-height: 44px; padding: 10px 14px; }
+    .ts-confirm-btns .btn { min-height: 44px; padding: var(--esp-md) var(--esp-xl); }
+    /* Hors partie, les boutons de fenêtre (effacer un emplacement, sauvegarde illisible)
+       faisaient 36 px. Une hauteur seulement : en partie, la règle ci-dessus garde la main
+       sur le rembourrage, et `.modal-foot .btn` sur le sien. */
+    .btn { min-height: 44px; }
     .ts-back { min-height: 44px; }
   }
 
@@ -1268,17 +1303,17 @@
 
   /* ==================== Réglages ==================== */
   .rg-bloc { background: var(--panel); border: 1px solid var(--bordure); border-radius: var(--r-lg);
-             padding: 14px; margin-bottom: 12px; }
-  .rg-bloc h3 { margin: 0 0 4px; font-size: var(--fs-base); color: var(--bleu); }
-  .rg-bloc .note { margin: 0 0 12px; }
+             padding: var(--esp-xl); margin-bottom: var(--esp-lg); }
+  .rg-bloc h3 { margin: 0 0 var(--esp-2xs); font-size: var(--fs-base); color: var(--bleu); }
+  .rg-bloc .note { margin: 0 0 var(--esp-lg); }
 
-  .rg-son { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .rg-son { display: flex; align-items: center; gap: var(--esp-lg); flex-wrap: wrap; }
   .rg-son input[type=range] { flex: 1 1 160px; min-width: 120px; accent-color: var(--bleu); height: 44px; }
   .rg-son .val { flex: 0 0 auto; font-variant-numeric: tabular-nums; color: var(--tan);
-                 font-weight: 700; min-width: 44px; text-align: right; }
+                 font-weight: var(--fw-gras); min-width: 44px; text-align: right; }
 
-  .rg-liste { display: flex; flex-direction: column; gap: 6px; }
-  .rg-item { display: flex; align-items: center; gap: 10px; background: var(--panel2);
+  .rg-liste { display: flex; flex-direction: column; gap: var(--esp-xs); }
+  .rg-item { display: flex; align-items: center; gap: var(--esp-md); background: var(--panel2);
              border: 1px solid var(--bordure); border-radius: var(--r-md); padding: 7px 9px; min-height: 52px; }
   .rg-item.off { opacity: .55; }
   .rg-item .ic { font-size: var(--fs-xl); flex: 0 0 26px; text-align: center; }
@@ -1287,8 +1322,8 @@
                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rg-item .pos { flex: 0 0 auto; font-size: var(--fs-3xs); color: var(--bleu); letter-spacing: .8px;
                   text-transform: uppercase; border: 1px solid var(--bleu);
-                  border-radius: var(--r-sm); padding: 2px 5px; }
-  .rg-item .btn { min-width: 44px; min-height: 44px; padding: 0 10px; }
+                  border-radius: var(--r-sm); padding: var(--esp-3xs) 5px; }
+  .rg-item .btn { min-width: 44px; min-height: 44px; padding: 0 var(--esp-md); }
   /* 44 px de CIBLE pour 30 px de dessin. `background-clip: content-box` fait que le fond ne
      peint que la boîte de contenu : l'interrupteur garde exactement son allure, mais le doigt
      dispose des 44 pt d'Apple et des 48 dp de Material. On agrandit ce que le doigt vise, pas
@@ -1296,13 +1331,13 @@
   .rg-item .sw { flex: 0 0 auto; width: 52px; height: 30px; padding: 7px 0;
                  background-clip: content-box; box-sizing: content-box;
                  border-radius: var(--r-pilule); border: 0;
-                 background-color: #3a4048; position: relative; cursor: pointer; }
+                 background-color: var(--bordure-vive); position: relative; cursor: pointer; }
   .rg-item .sw::after { content: ''; position: absolute; top: 10px; left: 3px; width: 24px;
                         height: 24px; border-radius: var(--r-rond); background: #cdd5de; transition: .18s; }
   .rg-item .sw.on { background-color: var(--bleu); }
-  .rg-item .sw.on::after { left: 25px; background: #04121f; }
-  .rg-sep { border: 0; border-top: 1px dashed var(--bordure); margin: 10px 0; }
-  .rg-info { font-size: var(--fs-xs); color: var(--muted); line-height: 1.5; }
+  .rg-item .sw.on::after { left: 25px; background: var(--sur-bleu); }
+  .rg-sep { border: 0; border-top: 1px dashed var(--bordure); margin: var(--esp-md) 0; }
+  .rg-info { font-size: var(--fs-xs); color: var(--muted); line-height: var(--lh-confort); }
   .rg-info b { color: var(--tan); }
 
   /* Débordement horizontal entre 701 et ~900 px — typiquement l'iPad en portrait
@@ -1351,7 +1386,7 @@
      se recadre. 33vw donne très exactement le rapport 3:1 tant que le plafond
      n'est pas atteint, soit jusqu'à ~790 px de large. */
   .bandeau { position: relative; height: clamp(110px, 33vw, 260px); overflow: hidden;
-             margin: 0 calc(-1 * var(--pad-x, 10px)) 14px; }
+             margin: 0 calc(-1 * var(--pad-x, 10px)) var(--esp-xl); }
   /* Plus de désaturation : les images sont déjà sourdes, et le dégradé posé
      par-dessus les éteignait davantage. */
   .bandeau img { width: 100%; height: 100%; object-fit: cover; display: block;
@@ -1362,42 +1397,42 @@
     background: linear-gradient(180deg, rgba(13,13,15,0) 0%, rgba(13,13,15,.42) 58%,
                 rgba(13,13,15,.88) 92%, var(--noir) 100%); }
   .bandeau-txt { position: absolute; left: 14px; right: 14px; bottom: 11px; z-index: 2; }
-  .bandeau h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: .2px;
+  .bandeau h2 { margin: 0; font-size: 21px; font-weight: var(--fw-noir); letter-spacing: .2px;
                 border: 0; padding: 0; color: var(--txt); text-shadow: 0 2px 14px rgba(0,0,0,.9); }
   .bandeau .sous { font-size: var(--fs-xs); color: #cbd4de; text-shadow: 0 1px 8px rgba(0,0,0,.9); }
   .bandeau-fil { position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
                  background: var(--div); z-index: 3; opacity: .85; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-3xs);
-    text-transform: uppercase; letter-spacing: 1.4px; color: var(--div); font-weight: 700; margin-bottom: 3px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: var(--esp-xs); font-size: var(--fs-3xs);
+    text-transform: uppercase; letter-spacing: 1.4px; color: var(--div); font-weight: var(--fw-gras); margin-bottom: 3px; }
   .eyebrow::before { content: ''; width: 16px; height: 2px; background: var(--div); border-radius: 1px; }
 
   /* --- en-tête de section --- */
-  .sect { display: flex; align-items: center; gap: 9px; margin: 18px 0 9px; }
+  .sect { display: flex; align-items: center; gap: 9px; margin: var(--esp-3xl) 0 9px; }
   .sect b { font-size: var(--fs-2xs); text-transform: uppercase; letter-spacing: 1.3px;
-            color: var(--muted); font-weight: 700; }
+            color: var(--muted); font-weight: var(--fw-gras); }
   .sect i { flex: 1 1 auto; height: 1px; background: linear-gradient(90deg, var(--bordure), transparent); }
 
   /* --- classement en liste --- */
   .clst { background: var(--panel); border: 1px solid var(--bordure); border-radius: var(--r-lg); overflow: hidden; }
-  .clst-l { display: flex; align-items: center; gap: 9px; padding: 10px 11px; font-size: var(--fs-md); position: relative; }
+  .clst-l { display: flex; align-items: center; gap: 9px; padding: var(--esp-md) 11px; font-size: var(--fs-md); position: relative; }
   .clst-l + .clst-l { border-top: 1px solid rgba(255,255,255,.05); }
   .clst-l .rk { flex: 0 0 20px; text-align: center; font-size: var(--fs-sm); color: var(--muted);
                 font-variant-numeric: tabular-nums; }
-  .clst-l.podium .rk { color: var(--div); font-weight: 800; }
+  .clst-l.podium .rk { color: var(--div); font-weight: var(--fw-noir); }
   .clst-l .nm { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .clst-l .pt { flex: 0 0 auto; font-weight: 800; color: var(--tan);
+  .clst-l .pt { flex: 0 0 auto; font-weight: var(--fw-noir); color: var(--tan);
                 font-variant-numeric: tabular-nums; font-size: var(--fs-lg); min-width: 26px; text-align: right; }
   .clst-l .fm { flex: 0 0 auto; display: flex; gap: 2.5px; }
-  .clst-l .fm i { width: 5px; height: 5px; border-radius: var(--r-rond); background: #3a4048; }
+  .clst-l .fm i { width: 5px; height: 5px; border-radius: var(--r-rond); background: var(--bordure-vive); }
   .clst-l .fm i.v { background: var(--vert); }
   .clst-l .fm i.d { background: var(--rouge); }
   .clst-l .fm i.n { background: var(--tan); }
   .clst-l.me { background: linear-gradient(90deg, color-mix(in srgb, var(--bleu) 20%, transparent), transparent); }
   .clst-l.me::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--bleu); }
-  .clst-l.me .nm { color: var(--bleu); font-weight: 700; }
-  .coupe-po { display: flex; align-items: center; gap: 8px; padding: 5px 11px; background: rgba(255,255,255,.03); }
+  .clst-l.me .nm { color: var(--bleu); font-weight: var(--fw-gras); }
+  .coupe-po { display: flex; align-items: center; gap: var(--esp-sm); padding: 5px 11px; background: rgba(255,255,255,.03); }
   .coupe-po span { font-size: var(--fs-3xs); text-transform: uppercase; letter-spacing: 1.1px;
-                   color: var(--div); font-weight: 700; }
+                   color: var(--div); font-weight: var(--fw-gras); }
   .coupe-po i { flex: 1 1 auto; height: 1px; opacity: .6;
     background: repeating-linear-gradient(90deg, var(--div) 0 5px, transparent 5px 10px); }
 
@@ -1407,11 +1442,11 @@
   .match-c .c { flex: 1 1 0; min-width: 0; text-align: center; }
   .match-c .c b { display: block; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .match-c .c span { font-size: var(--fs-3xs); color: var(--muted); }
-  .match-c .vs { flex: 0 0 auto; font-size: var(--fs-xs); color: var(--div); font-weight: 800; letter-spacing: 1px; }
+  .match-c .vs { flex: 0 0 auto; font-size: var(--fs-xs); color: var(--div); font-weight: var(--fw-noir); letter-spacing: 1px; }
 
   /* --- messages --- */
-  .msg { display: flex; gap: 10px; background: var(--panel); border: 1px solid var(--bordure);
-         border-left: 3px solid var(--muted); border-radius: var(--r-md); padding: 11px 12px; margin-bottom: 7px; }
+  .msg { display: flex; gap: var(--esp-md); background: var(--panel); border: 1px solid var(--bordure);
+         border-left: 3px solid var(--muted); border-radius: var(--r-md); padding: 11px var(--esp-lg); margin-bottom: 7px; }
   .msg.t-objectif, .msg.t-board { border-left-color: var(--tan); }
   .msg.t-transfert { border-left-color: var(--vert); }
   .msg.t-contrat { border-left-color: var(--rouge); }
@@ -1419,49 +1454,49 @@
   .msg .ic { flex: 0 0 auto; font-size: var(--fs-xl); }
   .msg .tx { flex: 1 1 auto; min-width: 0; }
   /* Le TITRE seul : « .msg .tx b » attrapait le gras du corps, « classe E » en gros sur sa ligne (27 septembre 2026). */
-  .msg .tx > b { display: block; font-size: var(--fs-md); margin-bottom: 2px; }
-  .msg .tx p { margin: 0; font-size: var(--fs-xs); color: var(--muted); line-height: 1.45; }
-  .msg .tx .q { font-size: var(--fs-3xs); color: #6b7480; margin-top: 4px; display: block; }
+  .msg .tx > b { display: block; font-size: var(--fs-md); margin-bottom: var(--esp-3xs); }
+  .msg .tx p { margin: 0; font-size: var(--fs-xs); color: var(--muted); line-height: var(--lh-texte); }
+  .msg .tx .q { font-size: var(--fs-3xs); color: var(--texte-discret); margin-top: var(--esp-2xs); display: block; }
 
   /* --- état vide --- */
   .vide { text-align: center; padding: 26px 20px 20px; }
-  .vide .rond { width: 78px; height: 78px; margin: 0 auto 14px; border-radius: var(--r-rond); display: flex;
+  .vide .rond { width: 78px; height: 78px; margin: 0 auto var(--esp-xl); border-radius: var(--r-rond); display: flex;
     align-items: center; justify-content: center; font-size: 31px;
     background: radial-gradient(circle at 38% 30%, color-mix(in srgb, var(--div) 26%, var(--panel2)), var(--panel));
     border: 1px solid color-mix(in srgb, var(--div) 45%, transparent); }
-  .vide h3 { margin: 0 0 6px; font-size: var(--fs-lg); }
-  .vide p { margin: 0 auto; max-width: 270px; font-size: var(--fs-sm); color: var(--muted); line-height: 1.55; }
-  .vide .apercu { margin-top: 18px; text-align: left; }
+  .vide h3 { margin: 0 0 var(--esp-xs); font-size: var(--fs-lg); }
+  .vide p { margin: 0 auto; max-width: 270px; font-size: var(--fs-sm); color: var(--muted); line-height: var(--lh-ample); }
+  .vide .apercu { margin-top: var(--esp-3xl); text-align: left; }
   .vide .apercu-l { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: var(--r-md);
-    background: rgba(255,255,255,.025); border: 1px dashed var(--bordure); margin-bottom: 6px;
-    font-size: var(--fs-xs); color: #6b7480; }
-  .vide .apercu-l b { color: var(--muted); font-weight: 600; }
+    background: rgba(255,255,255,.025); border: 1px dashed var(--bordure); margin-bottom: var(--esp-xs);
+    font-size: var(--fs-xs); color: var(--texte-discret); }
+  .vide .apercu-l b { color: var(--muted); font-weight: var(--fw-demi); }
 
   /* --- fiches de saison --- */
   .saison { display: flex; align-items: center; gap: 11px; background: var(--panel);
-    border: 1px solid var(--bordure); border-radius: var(--r-lg); padding: 11px 12px; margin-bottom: 7px;
+    border: 1px solid var(--bordure); border-radius: var(--r-lg); padding: 11px var(--esp-lg); margin-bottom: 7px;
     position: relative; overflow: hidden; }
   .saison::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--sc, var(--div)); }
   .saison .an { flex: 0 0 auto; text-align: center; min-width: 42px; }
-  .saison .an b { display: block; font-size: var(--fs-md); color: var(--tan); font-weight: 800; }
+  .saison .an b { display: block; font-size: var(--fs-md); color: var(--tan); font-weight: var(--fw-noir); }
   .saison .an span { font-size: var(--fs-3xs); color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
   .saison .de { flex: 1 1 auto; min-width: 0; font-size: var(--fs-sm); }
-  .saison .de span { display: block; font-size: var(--fs-2xs); color: var(--muted); margin-top: 2px; }
+  .saison .de span { display: block; font-size: var(--fs-2xs); color: var(--muted); margin-top: var(--esp-3xs); }
   .saison .tr { flex: 0 0 auto; font-size: var(--fs-2xl); }
 
   /* --- règle repliable --- */
   .chip-info { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--muted);
     background: rgba(255,255,255,.04); border: 1px solid var(--bordure); border-radius: var(--r-pilule);
-    padding: 8px 13px; cursor: pointer; min-height: 44px; margin-top: 10px; font-family: inherit; }
+    padding: var(--esp-sm) 13px; cursor: pointer; min-height: 44px; margin-top: var(--esp-md); font-family: inherit; }
   .chip-info.open { color: var(--txt); border-color: var(--div); }
-  .regle { display: none; font-size: var(--fs-xs); color: var(--muted); line-height: 1.55; margin-top: 8px;
+  .regle { display: none; font-size: var(--fs-xs); color: var(--muted); line-height: var(--lh-ample); margin-top: var(--esp-sm);
     padding: 11px; background: rgba(255,255,255,.025); border-radius: var(--r-md); border: 1px solid var(--bordure); }
   .regle.show { display: block; }
 
   /* --- portrait de coach --- */
   .coach-ligne { display: flex; align-items: center; gap: 11px; }
   .coach-photo { width: 52px; height: 52px; flex: 0 0 auto; border-radius: var(--r-lg);
-    object-fit: cover; border: 2px solid var(--bordure-vive); background: #12192b; }
+    object-fit: cover; border: 2px solid var(--bordure-vive); background: var(--fond-portrait); }
   .coach-txt { flex: 1 1 auto; min-width: 0; }
 
   /* --- visuel de sponsor --- */
@@ -1472,13 +1507,13 @@
 
   /* ==================== Numéros de maillot (v180) ==================== */
   /* Le dossard : chiffres à chasse fixe, pour que 7 et 17 s'alignent dans une colonne de noms. */
-  .dossard, .card-num { display: inline-block; min-width: 1.7em; padding: 0 3px; text-align: center; font-weight: 700;
+  .dossard, .card-num { display: inline-block; min-width: 1.7em; padding: 0 3px; text-align: center; font-weight: var(--fw-gras);
     font-variant-numeric: tabular-nums; color: var(--tan); border: 1px solid var(--bordure-vive); border-radius: var(--r-xs);
     line-height: 1.35; vertical-align: baseline; }
   .card-num { font-size: var(--fs-sm); }
   /* 16 px : en dessous, iOS agrandit la page de lui-même dès qu'on touche le champ. */
-  .numero-champ { display: block; width: 5.5em; min-height: 48px; margin: 10px auto; text-align: center; font: inherit;
-    font-size: var(--fs-saisie); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--txt);
+  .numero-champ { display: block; width: 5.5em; min-height: 48px; margin: var(--esp-md) auto; text-align: center; font: inherit;
+    font-size: var(--fs-saisie); font-weight: var(--fw-gras); font-variant-numeric: tabular-nums; color: var(--txt);
     background: var(--panel2); border: 1px solid var(--bordure-vive); border-radius: var(--r-sm); }
   .numero-champ:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; }
   #tab-effectif select[data-tri-effectif] { min-height: 44px; min-width: 44px; }
@@ -1512,15 +1547,15 @@
   /* Les deux boîtes qui n'étaient pas des classes de portrait : la tuile de composition et la
      case de ligne. Même géométrie qu'avant, portée par le conteneur. */
   .tuile-photo .portrait.tuile-img { display: block; width: 100%; height: clamp(84px, 26vw, 112px);
-    border-radius: var(--r-md); background: #12192b; border: 2px solid var(--bordure-vive); }
+    border-radius: var(--r-md); background: var(--fond-portrait); border: 2px solid var(--bordure-vive); }
   .slot-photo .portrait.slot-img { display: block; width: 100%; aspect-ratio: 1 / 1;
-    border-radius: var(--r-sm); background: #0d1220; }
+    border-radius: var(--r-sm); background: var(--fond-photo); }
 
   /* Le dépliant « Maillot » de l'écran Club : un aperçu, deux rangées de pastilles. */
-  .maillot-corps { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; margin-top: 8px; }
+  .maillot-corps { display: flex; gap: var(--esp-xl); align-items: flex-start; flex-wrap: wrap; margin-top: var(--esp-sm); }
   .maillot-apercu .portrait { margin: 0; }
-  .maillot-zones { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-  .maillot-pastilles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .maillot-zones { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: var(--esp-md); }
+  .maillot-pastilles { display: flex; flex-wrap: wrap; gap: var(--esp-sm); margin-top: var(--esp-xs); }
   /* 44 px : la cible tactile du projet. Le rond montre la couleur, l'anneau dit le choix. */
   .pastille { width: 44px; height: 44px; border-radius: var(--r-rond); border: 2px solid var(--bordure-vive);
     background: var(--pastille, transparent); padding: 0; cursor: pointer; touch-action: manipulation;
@@ -1529,13 +1564,14 @@
   /* La couleur libre : le sélecteur natif, invisible, couvre toute la pastille. `inset: -2px`
      et non 0 : le zéro s'arrête à l'intérieur de la bordure, et la cible faisait 40 px. */
   .pastille.libre { background: conic-gradient(#c81e28, #f0d21e, #14803c, #0474c5, #6e2896, #c81e28);
-    color: #fff; font-size: var(--fs-md); }
+    color: var(--blanc); font-size: var(--fs-md); }
   .pastille.libre input { position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px);
     opacity: 0; cursor: pointer; margin: 0; padding: 0; border: 0; }
 
   /* Mouvement réduit : on arrête les deux zooms d'ambiance (26 et 30 s) et on raccourcit les
      transitions. Les autres animations sont courtes et portent du sens (un toast qui sort).
-     Dernier bloc de la feuille : à spécificité égale, c'est l'ordre qui tranche. */
+     À spécificité égale, c'est l'ordre qui tranche : les blocs qui suivent (l'appui, les ex-styles en ligne) ne portent
+     ni animation ni transition. Une animation neuve se déclare AVANT celui-ci. */
   @media (prefers-reduced-motion: reduce) {
     .menu-bg, #teamSelectScreen .ts-hero-bg { animation: none; }
     /* Les halos de la pastille de notification battent SANS FIN. Ils sont nommés un par un parce
@@ -1546,3 +1582,48 @@
     nav button[data-nav].notify::after { animation: none !important; }
     * { transition-duration: .01ms !important; }
   }
+
+  /* ==================== Appui (audit du 5 décembre 2026) ====================
+     La surbrillance du toucher est retirée plus haut (-webkit-tap-highlight-color), et rien ne
+     la remplaçait : au doigt, un appui ne se voyait pas. Un éclaircissement, jamais un
+     déplacement — il n'écrase ni le soulèvement des cartes au survol, ni un transform de
+     positionnement, et il ne bouge rien pour qui a demandé moins de mouvement. Seuls les
+     contrôles activables : un bouton désactivé ne répond pas. */
+  button:not(:disabled):active,
+  .btn:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active,
+  label.pastille:active,
+  label.menu-btn:active { filter: brightness(1.2); }
+  /* Les commandes SANS fond — dépliant, barre du bas, « Retour au menu », puce ⓘ, « Passer » du tutoriel, corbeille
+     d'un emplacement — n'ont que leur texte à éclaircir : cela ne se voyait pas (de 0,5 à 2,2 d'écart moyen sur 255, contre
+     8 à 9 pour un bouton). Elles prennent un fond, le temps de l'appui. Même spécificité que l'entrée active de la barre. */
+  summary:active, .ts-back:active, .chip-info:active, .tuto-passer:active, .menu-slot-del:active,
+  nav button[data-nav]:active { background: rgba(255,255,255,.08); }
+  summary:active, .ts-back:active, .menu-slot-del:active { border-radius: var(--r-sm); }
+  .menu-slot-del:active { opacity: 1; }
+  /* Une pastille blanche ou noire ne s'éclaircit pas : c'est son anneau qui répond. */
+  .pastille:active { border-color: var(--txt); }
+
+  /* ==================== Ex-styles en ligne (audit du 5 décembre 2026) ====================
+     De la mise en page qui vivait dans des attributs style="…" du jeu (index.html,
+     staff-transferts.js). Mêmes valeurs ; posées en fin de feuille pour garder la main. */
+  #mvSkip { margin-left: auto; }
+  #mvTactics { margin-top: var(--esp-sm); font-size: var(--fs-sm); }
+  .texte-centre { text-align: center; }
+  .rg-pied { text-align: center; margin-top: 15px; }
+  .tiroir-vide { grid-column: 1 / -1; text-align: center; padding: var(--esp-xl) 0; }
+  .ligne-portrait { list-style: none; display: flex; align-items: center; gap: var(--esp-xs);
+    margin-bottom: var(--esp-2xs); }
+  .ligne-portrait.ligne-buteur { margin-bottom: 3px; }
+  .table-detail { margin-bottom: var(--esp-md); }
+  .cal-dom { text-align: right; width: 40%; }
+  .cal-score { text-align: center; width: 80px; }
+  .lineup-grid.lineup-grid-large { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .coupe-tour-titre { color: var(--tan); font-size: var(--fs-base); }
+  .card.poste-verrouille { opacity: .6; }
+  .tag.tag-alerte { color: var(--rouge); }
+  .staff-bloc { margin-top: var(--esp-sm); }
+  .staff-actions { margin-top: var(--esp-xs); }
+  .staff-candidat { margin-top: 5px; display: flex; justify-content: space-between; align-items: center;
+    gap: var(--esp-sm); }
+  .staff-mercato { margin-top: var(--esp-sm); border-top: 1px solid var(--bordure); padding-top: var(--esp-xs); }

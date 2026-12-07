@@ -302,12 +302,12 @@ function renderEntrainement() {
       // Un poste reverrouillé par une descente GARDE son coach : il agit, il est payé à chaque journée — il se voit donc, et
       // il peut partir (étude des décisions de l'argent). Il disparaissait de l'écran, sans bouton « Licencier ».
       const enPoste = G.staff[role];
-      return `<div class="card"${enPoste ? '' : ' style="opacity:.6"'}>
+      return `<div class="card${enPoste ? '' : ' poste-verrouille'}">
         <b>${def.icon} ${roleLabel(role)}</b><br>
         <span class="note">${roleDesc(role)}.</span><br><br>
-        <span class="tag" style="color:var(--rouge)">🔒 ${T('staff.requis', { quoi: roleRequirementText(role) })}</span>
-        ${enPoste ? `<div style="margin-top:8px">${ligneCoachEnPoste(enPoste)}</div>
-        <div style="margin-top:6px">${boutonLicencier(role, enPoste)}</div>` : ''}
+        <span class="tag tag-alerte">🔒 ${T('staff.requis', { quoi: roleRequirementText(role) })}</span>
+        ${enPoste ? `<div class="staff-bloc">${ligneCoachEnPoste(enPoste)}</div>
+        <div class="staff-actions">${boutonLicencier(role, enPoste)}</div>` : ''}
       </div>`;
     }
     const c = G.staff[role];
@@ -315,7 +315,7 @@ function renderEntrainement() {
     if (c) {
       const trainCost = c.note < 95 ? coachTrainCost(c.note) : null;
       current = `${ligneCoachEnPoste(c)}
-        <div style="margin-top:6px">
+        <div class="staff-actions">
           ${trainCost !== null
             ? `<button class="btn buy" ${G.budget < trainCost ? 'disabled' : ''} onclick="trainCoach('${role}')">📈 ${T('staff.former', { prix: euros(trainCost) })}</button>`
             : `<span class="tag">${T('staff.maximum')}</span>`}
@@ -333,7 +333,7 @@ function renderEntrainement() {
         const sev = c ? coachSeverance(c) : 0;
         const total = hireCost + sev;
         const label = c ? T('staff.remplacer', { prix: euros(total) }) : T('staff.embaucher', { prix: euros(hireCost) });
-        return `<div style="margin-top:5px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+        return `<div class="staff-candidat">
           <span>${escHtml(cand.nom)} — ${T('staff.noteCourte', { n: cand.note })} · ${T('staff.salaireJournee', { prix: euros(salaireCoach(cand)) })}</span>
           <button class="btn buy" data-hire="${role}" data-prix="${total}" ${G.budget < total ? 'disabled' : ''} onclick="hireStaff('${role}',${cand.id})">${label}</button>
         </div>`;
@@ -342,7 +342,7 @@ function renderEntrainement() {
       <b>${def.icon} ${roleLabel(role)}</b><br>
       <span class="note">${roleDesc(role)}. ${T('staff.frequence')}</span><br><br>
       ${current}
-      <div style="margin-top:8px;border-top:1px solid var(--bordure);padding-top:6px">
+      <div class="staff-mercato">
         <span class="tag">${c ? T('staff.mercato.avec') : T('staff.mercato')}</span>
         ${candidates}
       </div>
